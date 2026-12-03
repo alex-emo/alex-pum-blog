@@ -12,6 +12,7 @@ from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import models
+from app.accesslog import AccessLogMiddleware, setup_access_log
 from app.config import settings
 from app.database import SessionLocal, engine
 from app.migrations.runner import upgrade_all
@@ -105,6 +106,11 @@ async def add_response_headers(request: Request, call_next):
     if path.startswith("/admin") or path.startswith("/api/admin"):
         response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
     return response
+
+
+if settings.access_log:
+    setup_access_log()
+    app.add_middleware(AccessLogMiddleware)
 
 
 # 静态资源；媒体文件生产环境由 nginx 直接托管，这里挂载保证本地开发可用

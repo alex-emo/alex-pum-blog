@@ -15,14 +15,19 @@ from app.security import CSRF_COOKIE_NAME, CSRF_HEADER_NAME, read_session_token
 def client_ip(request: Request) -> str:
     """取真实客户端 IP。
 
-    部署在 nginx 后面，nginx 会把 X-Forwarded-For 传过来；
-    只信任最后一跳（nginx 追加的那个），避免客户端伪造整条链。
+    生产链路是 浏览器 → Cloudflare → cloudflared → uvicorn，源站不直接暴露：
+    - CF 边缘会覆盖写入 ``CF-Connecting-IP``，最可信
+    - 其次是 ``X-Forwarded-For`` 的第一段（cloudflared 追加的原始客户端）
+    - 本地开发没有代理头时退回 socket 地址
     """
+    cf_ip = request.headers.get("cf-connecting-ip")
+    if cf_ip and cf_ip.strip():
+        return cf_ip.strip()[:64]
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         parts = [p.strip() for p in forwarded.split(",") if p.strip()]
         if parts:
-            return parts[-1][:64]
+            return parts[0][:64]
     return (request.client.host if request.client else "unknown")[:64]
 
 

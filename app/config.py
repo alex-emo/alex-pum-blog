@@ -79,6 +79,8 @@ class Settings:
         self.upload_image_max_width: int = _int("UPLOAD_IMAGE_MAX_WIDTH", 1920)
         self.upload_thumb_width: int = _int("UPLOAD_THUMB_WIDTH", 480)
         self.debug: bool = _bool("DEBUG", False)
+        # 访问日志（IP / UA / 路径 / 状态码）输出到 stdout，journal 可查
+        self.access_log: bool = _bool("ACCESS_LOG", True)
 
         # HTTPS 部署时置 1，本地开发置 0（否则浏览器不发送 cookie）
         self.cookie_secure: bool = _bool("COOKIE_SECURE", False)
