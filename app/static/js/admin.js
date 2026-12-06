@@ -282,6 +282,41 @@
     load();
   }
 
+  /* ------------------------------------------------------------ 站点设置 */
+  function initSettings() {
+    const form = document.getElementById("settings-form");
+    if (!form) return;
+    const note = document.getElementById("settings-note");
+
+    const colorInputs = form.querySelectorAll('input[name="accent_color"]');
+    colorInputs.forEach((input) => {
+      const swatch = document.getElementById("swatch-" + input.name);
+      if (!swatch) return;
+      input.addEventListener("input", () => {
+        swatch.style.background = /^#[0-9a-fA-F]{6}$/.test(input.value) ? input.value : "transparent";
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const values = {};
+      form.querySelectorAll("input[name], textarea[name]").forEach((el) => {
+        values[el.name] = el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
+      });
+      const saveButton = document.getElementById("settings-save");
+      saveButton.disabled = true;
+      try {
+        await Api.patch("/api/admin/settings", { values });
+        if (note) note.textContent = "已保存 " + new Date().toLocaleTimeString();
+        toast("设置已保存");
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+  }
+
   /* ------------------------------------------------------------ 启动 */
   bindLogout();
   if (page === "login") {
@@ -297,5 +332,8 @@
     initComments();
   } else if (page === "editor") {
     refreshPendingBadge();
+  } else if (page === "settings") {
+    refreshPendingBadge();
+    initSettings();
   }
 })();

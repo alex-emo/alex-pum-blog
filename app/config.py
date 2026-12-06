@@ -81,6 +81,8 @@ class Settings:
         self.debug: bool = _bool("DEBUG", False)
         # 访问日志（IP / UA / 路径 / 状态码）输出到 stdout，journal 可查
         self.access_log: bool = _bool("ACCESS_LOG", True)
+        # 主题色覆盖（后台可改）；空串表示用 style.css 里的默认蓝色
+        self.accent_color: str = os.getenv("ACCENT_COLOR", "")
 
         # HTTPS 部署时置 1，本地开发置 0（否则浏览器不发送 cookie）
         self.cookie_secure: bool = _bool("COOKIE_SECURE", False)

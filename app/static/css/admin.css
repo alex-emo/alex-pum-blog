@@ -313,3 +313,21 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .meta-grid { grid-template-columns: 1fr; }
   .admin-main { padding: 1.2rem 1rem 3rem; }
 }
+
+
+/* ============================================================ 站点设置 */
+.settings-form { max-width: 760px; }
+.settings-group { padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+.settings-group-title {
+  font-size: .95rem; margin: 0 0 .9rem; color: var(--fg);
+  padding-bottom: .5rem; border-bottom: 1px solid var(--border);
+}
+.settings-field { margin-bottom: 1rem; }
+.field-help { margin: .35rem 0 0; font-size: .78rem; color: var(--fg-muted); }
+.check { display: flex; align-items: center; gap: .55rem; font-size: .92rem; }
+.check input { width: auto; }
+.color-row { display: flex; align-items: center; gap: .6rem; }
+.color-swatch {
+  width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto;
+  border: 1px solid var(--border); background: transparent;
+}

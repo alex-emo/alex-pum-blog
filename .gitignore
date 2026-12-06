@@ -15,3 +15,6 @@ backups/
 .deploy/
 text/
 .openssl3/
+
+# 模板仓库（独立 git 仓库，见 blog/blog/）
+blog/

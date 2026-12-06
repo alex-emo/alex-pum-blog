@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -207,3 +208,23 @@ class AdminStats(BaseModel):
     comments_pending: int
     comments_total: int
     views_total: int
+
+
+# ====================================================================== 站点设置
+class SettingField(BaseModel):
+    key: str
+    label: str
+    kind: str
+    group: str
+    help: str = ""
+    minimum: int | None = None
+    maximum: int | None = None
+    value: Any = ""
+
+
+class SiteSettingsOut(BaseModel):
+    fields: list[SettingField]
+
+
+class SiteSettingsUpdate(BaseModel):
+    values: dict[str, str] = {}

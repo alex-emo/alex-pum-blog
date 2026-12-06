@@ -11,6 +11,7 @@ from app import models
 from app.config import settings
 from app.database import get_db
 from app.deps import get_current_admin_optional
+from app.site_settings import grouped_fields
 from app.templating import render
 
 router = APIRouter(prefix="/admin", tags=["admin-pages"], include_in_schema=False)
@@ -87,6 +88,18 @@ def edit_post_page(
     if admin is None:
         return _login_redirect(request)
     return _shell(request, "admin/editor.html", admin, nav="posts", post_id=post_id)
+
+
+@router.get("/settings", response_class=HTMLResponse)
+def settings_page(
+    request: Request,
+    admin: models.AdminUser | None = Depends(get_current_admin_optional),
+):
+    if admin is None:
+        return _login_redirect(request)
+    return _shell(
+        request, "admin/settings.html", admin, nav="settings", groups=grouped_fields()
+    )
 
 
 @router.get("/comments", response_class=HTMLResponse)

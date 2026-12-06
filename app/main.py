@@ -22,12 +22,14 @@ from app.routers import (
     admin_media,
     admin_pages,
     admin_posts,
+    admin_settings,
     feeds,
     pages,
     public_comments,
     public_posts,
 )
 from app.security import hash_password
+from app.site_settings import load_overrides
 
 logger = logging.getLogger("blog")
 
@@ -62,6 +64,7 @@ async def lifespan(_app: FastAPI):
     settings.media_dir.mkdir(parents=True, exist_ok=True)
     run_migrations()
     bootstrap_admin()
+    load_overrides()
     if settings.secret_key_is_temporary:
         logger.warning("SECRET_KEY 未配置，正在使用临时密钥，重启后登录态失效")
     yield
@@ -124,6 +127,7 @@ app.include_router(admin_auth.router)
 app.include_router(admin_posts.router)
 app.include_router(admin_comments.router)
 app.include_router(admin_media.router)
+app.include_router(admin_settings.router)
 
 
 @app.get("/api/health")
