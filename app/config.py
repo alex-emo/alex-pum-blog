@@ -47,6 +47,7 @@ class Settings:
         self.site_email: str = os.getenv("SITE_EMAIL", "alex12141327@163.com")
         self.site_x: str = os.getenv("SITE_X", "ParameciumAlex")  # X / Twitter 用户名
         self.site_telegram: str = os.getenv("SITE_TELEGRAM", "praeity")
+        self.site_github: str = os.getenv("SITE_GITHUB", "alex-emo")  # GitHub 用户名
         self.site_timezone: str = os.getenv("SITE_TIMEZONE", "Asia/Shanghai")
 
         # ---- 数据库 / 媒体 ----
