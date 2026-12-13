@@ -793,3 +793,37 @@ html[data-theme="dark"] body.pride-window {
 @media (max-width: 620px) {
   .add-me-row { grid-template-columns: 1fr; gap: .35rem; }
 }
+
+
+/* 首页标签栏 */
+.tag-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0 0 1.5rem;
+}
+.tag-bar .tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  text-decoration: none;
+}
+.tag-bar .tag.is-active {
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+}
+.tag-bar .tag-count {
+  font-size: .7em;
+  opacity: .65;
+}
+@media (max-width: 720px) {
+  .tag-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: .35rem;
+    scrollbar-width: none;
+  }
+  .tag-bar::-webkit-scrollbar { display: none; }
+  .tag-bar .tag { flex: 0 0 auto; }
+}

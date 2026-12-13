@@ -11,6 +11,8 @@
   <h1 class="page-heading sr-only">最新文章</h1>
 {% endif %}
 
+{% include "partials/tag_bar.html" %}
+
 {% if posts %}
   {{ post_list(posts) }}
   {{ pagination_nav(pagination) }}
