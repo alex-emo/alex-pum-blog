@@ -33,6 +33,26 @@ _BASE_CHARS = (
 )
 
 
+# 不同发行版把 Noto CJK 放在不同目录，这里都试一遍
+_FONT_CANDIDATES = (
+    "/usr/share/fonts/noto-cjk/{name}",
+    "/usr/share/fonts/opentype/noto/{name}",
+)
+
+
+def _resolve_source(path: str) -> str:
+    """把配置的字体路径换成实际存在的那个（Debian/Arch 目录名不同）。"""
+    candidate = Path(path)
+    if candidate.exists():
+        return str(candidate)
+    name = candidate.name
+    for pattern in _FONT_CANDIDATES:
+        alt = Path(pattern.format(name=name))
+        if alt.exists():
+            return str(alt)
+    return path
+
+
 def _font_dir() -> Path:
     path = Path(settings.media_dir) / "fonts"
     path.mkdir(parents=True, exist_ok=True)
@@ -64,8 +84,8 @@ def _build_both(key: str, chars: set[str]) -> dict | None:
     if regular.exists() and bold.exists():
         return cached
     try:
-        _build(settings.font_regular, settings.font_regular_index, chars, regular)
-        _build(settings.font_bold, settings.font_bold_index, chars, bold)
+        _build(_resolve_source(settings.font_regular), settings.font_regular_index, chars, regular)
+        _build(_resolve_source(settings.font_bold), settings.font_bold_index, chars, bold)
     except Exception:  # 字体文件缺失或格式不支持时不影响页面
         logger.warning("字体子集生成失败，回退系统字体", exc_info=True)
         return None

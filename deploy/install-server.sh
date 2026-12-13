@@ -29,7 +29,7 @@ command -v apt-get >/dev/null || die "只支持 Debian/Ubuntu"
 say "1/9 安装系统依赖"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv python3-pip nginx sqlite3 rsync ufw certbot curl sudo util-linux passwd
+apt-get install -y -qq python3 python3-venv python3-pip nginx sqlite3 rsync ufw certbot curl sudo util-linux passwd fonts-noto-cjk
 
 say "2/9 内存不足 2G 时加 swap"
 if ! swapon --show | grep -q .; then
