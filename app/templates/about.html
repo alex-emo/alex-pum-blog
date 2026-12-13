@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block body_class %}about-page{% endblock %}
+{% block title %}{{ page.title }} · {{ settings.site_name }}{% endblock %}
+{% block description %}我是草履虫Alex，一名开发者、一名 mtf。这里写一点心情和思考。{% endblock %}
+{% block canonical %}{{ settings.site_url }}/about{% endblock %}
+
+{% block content %}
+<article class="about">
+  {% if page.cover_image %}
+  <figure class="about-portrait">
+    <img src="{{ page.cover_image }}" alt="{{ settings.site_author }}" width="720" height="720"
+         loading="eager" fetchpriority="high" decoding="async">
+  </figure>
+  {% endif %}
+
+  <p class="about-meta">
+    最后更新 <time datetime="{{ updated|iso }}">{{ updated|dt }}</time>
+  </p>
+
+  <h1 class="about-title">{{ page_title_html|safe }}</h1>
+
+  <div class="prose" id="about-body">{{ page.content_html|safe }}</div>
+
+  <p class="about-signoff">She / Her</p>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('/static/js/typeset.js') }}" defer></script>
+{% endblock %}

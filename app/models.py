@@ -46,6 +46,14 @@ class PostStatus:
     ALL = (DRAFT, PUBLISHED)
 
 
+class PostKind:
+    """文章 / 独立页面（关于、友链这类不按时间排序的内容）。"""
+
+    POST = "post"
+    PAGE = "page"
+    ALL = (POST, PAGE)
+
+
 class Post(Base):
     __tablename__ = "posts"
 
@@ -59,6 +67,7 @@ class Post(Base):
     content_toc: Mapped[str] = mapped_column(Text, default="")
     cover_image: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
+    kind: Mapped[str] = mapped_column(String(16), default=PostKind.POST, index=True)
     status: Mapped[str] = mapped_column(String(16), default=PostStatus.DRAFT, index=True)
     views: Mapped[int] = mapped_column(Integer, default=0)
 

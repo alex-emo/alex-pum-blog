@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app import fonts, markdown_render, schemas
 from app.config import settings
 from app.database import get_db
-from app.models import Post, PostStatus, Tag
+from app.models import Post, PostKind, PostStatus, Tag
 from app.services import comments as comment_service
 from app.services import posts as post_service
 from app.templating import Pagination, page_url, render
@@ -152,10 +152,27 @@ def search_page(
     )
 
 
+@router.get("/about", response_class=HTMLResponse)
+def about_page(request: Request, db: Session = Depends(get_db)):
+    page = db.execute(
+        select(Post).where(Post.slug == "about", Post.kind == PostKind.PAGE)
+    ).scalar_one_or_none()
+    if page is None or page.status != PostStatus.PUBLISHED:
+        return not_found(request, "页面还没写好")
+    return render(
+        request,
+        "about.html",
+        page=page,
+        page_title_html=markdown_render.render_inline(page.title),
+        updated=page.updated_at,
+        has_math=markdown_render.has_math(page.content_html),
+    )
+
+
 @router.get("/{slug}", response_class=HTMLResponse)
 def post_detail(request: Request, slug: str, db: Session = Depends(get_db)):
     post = post_service.get_post_by_slug(db, slug)
-    if post is None or post.status != PostStatus.PUBLISHED:
+    if post is None or post.kind != PostKind.POST or post.status != PostStatus.PUBLISHED:
         return render(request, "error.html", status_code=404, code=404, message="文章不存在")
 
     # 阅读量 +1：UPDATE 而非 ORM 赋值，避免并发丢更新

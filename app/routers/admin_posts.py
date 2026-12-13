@@ -57,6 +57,7 @@ def list_posts(
         keyword=q,
         status=status_filter,
         include_drafts=True,
+        kind=None,
     )
     return post_service.serialize_page(db, result)
 

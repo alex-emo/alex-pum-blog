@@ -101,6 +101,7 @@ def create_post(db: Session, payload: schemas.PostCreate) -> Post:
         title=payload.title.strip(),
         summary=payload.summary.strip(),
         cover_image=payload.cover_image or None,
+        kind=payload.kind,
         status=payload.status,
         tags=resolve_tags(db, payload.tags),
     )
@@ -169,11 +170,14 @@ def list_posts(
     keyword: str | None = None,
     status: str | None = PostStatus.PUBLISHED,
     include_drafts: bool = False,
+    kind: str = "post",
 ) -> PageResult:
     page = max(1, page)
     page_size = max(1, min(page_size, 50))
 
     stmt = select(Post).options(selectinload(Post.tags))
+    if kind:
+        stmt = stmt.where(Post.kind == kind)
 
     if include_drafts:
         if status in PostStatus.ALL:

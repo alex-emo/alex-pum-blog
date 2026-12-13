@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.markdown_render import strip_inline
-from app.models import Post, PostStatus, Tag
+from app.models import Post, PostKind, PostStatus, Tag
 from app.utils.timez import to_local
 
 router = APIRouter(tags=["feeds"], include_in_schema=False)
@@ -33,7 +33,7 @@ def _cdata(html: str) -> str:
 def _published_posts(db: Session, limit: int | None = None) -> list[Post]:
     stmt = (
         select(Post)
-        .where(Post.status == PostStatus.PUBLISHED)
+        .where(Post.status == PostStatus.PUBLISHED, Post.kind == PostKind.POST)
         .order_by(Post.published_at.desc(), Post.created_at.desc())
     )
     if limit:
