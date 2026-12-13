@@ -713,3 +713,77 @@ html[data-theme="dark"] body.pride-window {
 }
 .links-rules a { color: var(--fg-muted); }
 .links-rules a:hover { color: var(--accent); }
+
+
+/* 把我加入：友链规则页底部的可复制信息 */
+.add-me {
+  margin: 3rem 0 0;
+  padding: 1.6rem 1.5rem;
+  background: var(--bg-elevated);
+  border-radius: var(--radius);
+}
+.add-me h2 { margin: 0 0 .35rem; font-size: 1.4rem; }
+.add-me-hint { margin: 0 0 1.4rem; color: var(--fg-muted); font-size: .84rem; }
+
+.add-me-list { margin: 0; }
+.add-me-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: .85rem 0;
+  border-top: 1px solid var(--border);
+}
+.add-me-row:first-child { border-top: none; }
+.add-me-row dt { color: var(--fg-muted); font-size: .82rem; padding-top: .2rem; }
+.add-me-row dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  font-size: .92rem;
+}
+.add-me-row code {
+  font-family: var(--font-mono);
+  font-size: .86em;
+  background: var(--bg);
+  padding: .22rem .5rem;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.copy-btn {
+  font: inherit;
+  font-size: .74rem;
+  padding: .22rem .6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+.copy-btn.is-copied { color: var(--accent); border-color: var(--accent); }
+
+.add-me-avatars { gap: 1.6rem; }
+.add-me-avatars figure { margin: 0; }
+.add-me-avatars img {
+  width: 72px; height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: .4rem;
+}
+.add-me-avatars figcaption {
+  font-size: .78rem;
+  color: var(--fg-muted);
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+.add-me-avatars a { color: var(--accent); }
+
+@media (max-width: 620px) {
+  .add-me-row { grid-template-columns: 1fr; gap: .35rem; }
+}

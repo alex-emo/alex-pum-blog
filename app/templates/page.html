@@ -15,6 +15,10 @@
   <h1 class="single-title">{{ page_title_html|safe }}</h1>
 
   <div class="prose">{{ page.content_html|safe }}</div>
+
+  {% if page.slug == "links-rules" %}
+    {% include "partials/add_me.html" %}
+  {% endif %}
 </article>
 {% endblock %}
 
