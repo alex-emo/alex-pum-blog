@@ -660,6 +660,7 @@ html[data-theme="dark"] body.pride-window {
 .link-card:hover { background: color-mix(in srgb, var(--accent) 7%, var(--bg-elevated)); }
 
 .link-avatar {
+  position: relative;
   flex: 0 0 auto;
   width: 56px;
   height: 56px;
@@ -672,7 +673,12 @@ html[data-theme="dark"] body.pride-window {
   font-weight: 700;
   font-size: 1.35rem;
 }
-.link-avatar img { width: 56px; height: 56px; object-fit: cover; display: block; }
+.link-avatar img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 .link-body { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .link-name { font-weight: 650; color: var(--fg); }

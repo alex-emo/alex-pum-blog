@@ -21,11 +21,10 @@
     <li>
       <a class="link-card" href="{{ link.url }}" target="_blank" rel="noopener">
         <span class="link-avatar">
+          <span class="link-avatar-fallback" aria-hidden="true">{{ link.name[0] }}</span>
           {% if link.avatar %}
           <img src="{{ link.avatar }}" alt="" width="56" height="56" loading="lazy" decoding="async"
-               onerror="this.remove()">
-          {% else %}
-          <span class="link-avatar-fallback">{{ link.name[0] }}</span>
+               referrerpolicy="no-referrer" onerror="this.remove()">
           {% endif %}
         </span>
         <span class="link-body">
