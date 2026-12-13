@@ -604,10 +604,9 @@ html[data-theme="dark"] body.pride-window {
 }
 
 .about-signoff {
-  margin: .1rem 0 1.9rem;
-  font-size: .76rem;
-  letter-spacing: .24em;
-  text-transform: uppercase;
+  margin: .15rem 0 1.9rem;
+  font-size: .82rem;
+  letter-spacing: .06em;
   color: var(--fg-muted);
 }
 
