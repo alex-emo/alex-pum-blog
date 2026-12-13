@@ -673,10 +673,11 @@ html[data-theme="dark"] body.pride-window {
 }
 
 .about .prose { font-size: 1.06rem; }
-.about .prose > p:first-child {
-  margin-bottom: 1.15rem;
-  font-size: 1.22rem;
-  font-weight: 700;
+/* 只有名字那一行加粗，正文首段保持正常字号 */
+.about-intro > p:first-child {
+  margin-bottom: .25rem;
+  font-size: 1.08rem;
+  font-weight: 600;
   letter-spacing: .01em;
 }
 
