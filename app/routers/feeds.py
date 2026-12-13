@@ -131,7 +131,9 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
     for page in pages:
         when = to_local(page.updated_at or page.created_at)
         page_mod = f"<lastmod>{when.date().isoformat()}</lastmod>" if when else ""
-        urls.append(f"  <url><loc>{base}/{page.slug}</loc>{page_mod}</url>")
+        # 独立页的访问路径不一定等于 slug（友链规则挂在 /links/rules 下）
+        path = "/links/rules" if page.slug == "links-rules" else f"/{page.slug}"
+        urls.append(f"  <url><loc>{base}{path}</loc>{page_mod}</url>")
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
