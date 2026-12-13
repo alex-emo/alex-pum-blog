@@ -604,12 +604,16 @@ html[data-theme="dark"] body.pride-window {
 }
 
 .about-signoff {
-  margin: 3rem 0 0;
-  font-size: .78rem;
+  margin: .1rem 0 1.9rem;
+  font-size: .76rem;
   letter-spacing: .24em;
   text-transform: uppercase;
   color: var(--fg-muted);
 }
+
+/* 名字单独成块，She/Her 紧跟其后 */
+.about-intro .prose,
+.about-intro p { margin-bottom: .35rem; }
 
 @media (max-width: 720px) {
   .about-portrait { max-width: 300px; }

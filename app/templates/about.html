@@ -20,9 +20,12 @@
 
   <h1 class="about-title">{{ page_title_html|safe }}</h1>
 
-  <div class="prose" id="about-body">{{ page.content_html|safe }}</div>
+  {% set intro_parts = page.content_html.split("</p>", 1) %}
+  <div class="prose about-intro">{{ (intro_parts[0] ~ "</p>")|safe }}</div>
 
   <p class="about-signoff">She / Her</p>
+
+  <div class="prose" id="about-body">{{ intro_parts[1]|safe }}</div>
 </article>
 {% endblock %}
 

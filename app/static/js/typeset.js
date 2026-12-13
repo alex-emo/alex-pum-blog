@@ -7,8 +7,8 @@
 (function () {
   "use strict";
 
-  var prose = document.querySelector(".prose");
-  if (!prose || !window.Intl || !Intl.Segmenter) return;
+  var proses = Array.prototype.slice.call(document.querySelectorAll(".prose"));
+  if (!proses.length || !window.Intl || !Intl.Segmenter) return;
 
   var canvas = document.createElement("canvas");
   var ctx = canvas.getContext("2d");
@@ -337,14 +337,16 @@
   }
 
   function run() {
-    var blocks = prose.querySelectorAll("p, h2, h3, h4, li, blockquote, dd, dt");
-    Array.prototype.forEach.call(blocks, function (block) {
-      if (!eligible(block)) return;
-      try {
-        typesetBlock(block);
-      } catch (error) {
-        if (window.console) console.warn("[typeset]", error);
-      }
+    proses.forEach(function (prose) {
+      var blocks = prose.querySelectorAll("p, h2, h3, h4, li, blockquote, dd, dt");
+      Array.prototype.forEach.call(blocks, function (block) {
+        if (!eligible(block)) return;
+        try {
+          typesetBlock(block);
+        } catch (error) {
+          if (window.console) console.warn("[typeset]", error);
+        }
+      });
     });
     document.documentElement.classList.add("typeset");
   }
@@ -381,7 +383,7 @@
   }
 
   function start() {
-    var family = getComputedStyle(prose).fontFamily;
+    var family = getComputedStyle(proses[0]).fontFamily;
     var ready = Promise.resolve();
     if (document.fonts && document.fonts.load) {
       ready = Promise.all([
@@ -398,5 +400,7 @@
   start();
   window.addEventListener("resize", onResize);
   window.addEventListener("load", schedule);
-  if (window.ResizeObserver) new ResizeObserver(schedule).observe(prose);
+  if (window.ResizeObserver) {
+    proses.forEach(function (prose) { new ResizeObserver(schedule).observe(prose); });
+  }
 })();
