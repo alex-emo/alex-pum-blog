@@ -517,21 +517,28 @@ html[data-theme-mode="dark"] .theme-toggle .icon-dark { display: block; }
 
 @media (max-width: 720px) {
   .header-inner {
-    gap: .55rem; row-gap: .1rem;
-    flex-wrap: wrap;
-    padding-block: .55rem .4rem;
+    gap: .65rem;
+    flex-wrap: nowrap;
+    padding-block: .5rem;
   }
-  .brand { font-size: 1.02rem; flex: 1 1 auto; }
-  .brand-avatar { width: 26px; height: 26px; }
+  .brand {
+    font-size: 1rem;
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+  .brand span { overflow: hidden; text-overflow: ellipsis; }
+  .brand-avatar { width: 34px; height: 34px; flex: 0 0 auto; }
   .site-nav {
-    order: 3; flex: 1 0 100%;
-    justify-content: space-between;
-    gap: 0; margin-left: 0;
-    font-size: .9rem;
-    padding: .1rem 0 .35rem;
+    margin-left: auto;
+    gap: .9rem;
+    font-size: .86rem;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .site-nav a { padding: .2rem .1rem; }
-  .theme-toggle { order: 2; width: 2.1rem; height: 2.1rem; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav a { flex: 0 0 auto; }
+  .theme-toggle { width: 2rem; height: 2rem; flex: 0 0 auto; }
   .post-title { font-size: 1.7rem; }
   .page-heading { font-size: 1.5rem; }
   .card-body { padding: 1.15rem 1.25rem 1.3rem; }

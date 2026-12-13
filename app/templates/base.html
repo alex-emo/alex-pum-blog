@@ -15,6 +15,7 @@
         document.documentElement.dataset.theme = "light";
         document.documentElement.dataset.themeMode = "auto";
       }
+      document.documentElement.classList.add("has-js");
     })();
   </script>
   <title>{% block title %}{{ settings.site_name }}{% endblock %}</title>
@@ -89,7 +90,7 @@
       <img class="brand-avatar" src="{{ asset_url(settings.site_avatar) }}" alt="" width="28" height="28">
       <span>{{ settings.site_name }}</span>
     </a>
-    <nav class="site-nav" aria-label="主导航">
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
       <a href="/" {% if url_path == '/' or url_path.startswith('/page/') %}aria-current="page"{% endif %}>首页</a>
       <a href="/tags" {% if url_path.startswith('/tags') or url_path.startswith('/tag/') %}aria-current="page"{% endif %}>标签</a>
       <a href="/links" {% if url_path.startswith('/links') %}aria-current="page"{% endif %}>友链</a>
