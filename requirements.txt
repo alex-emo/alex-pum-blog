@@ -1,6 +1,7 @@
 # 仅 scripts/smoke_test.py 需要（TestClient 基于 httpx）
 # 直接依赖（间接依赖由 pip 解析）
 argon2-cffi==25.1.0
+brotli==1.2.1
 fastapi==0.162.0
 fonttools==4.69.1
 httpx==0.28.1
