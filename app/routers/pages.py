@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app import fonts, markdown_render, schemas
+from app import fonts, links as links_data, markdown_render, schemas
 from app.config import settings
 from app.database import get_db
 from app.models import Post, PostKind, PostStatus, Tag
@@ -166,6 +166,20 @@ def about_page(request: Request, db: Session = Depends(get_db)):
         page_title_html=markdown_render.render_inline(page.title),
         updated=page.updated_at,
         has_math=markdown_render.has_math(page.content_html),
+    )
+
+
+@router.get("/links", response_class=HTMLResponse)
+def links_page(request: Request, db: Session = Depends(get_db)):
+    page = db.execute(
+        select(Post).where(Post.slug == "links", Post.kind == PostKind.PAGE)
+    ).scalar_one_or_none()
+    return render(
+        request,
+        "links.html",
+        page=page,
+        links=links_data.load_links(),
+        page_title_html=markdown_render.render_inline(page.title) if page else "友链",
     )
 
 
