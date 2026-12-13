@@ -169,17 +169,40 @@ def about_page(request: Request, db: Session = Depends(get_db)):
     )
 
 
+def _page_by_slug(db: Session, slug: str) -> Post | None:
+    return db.execute(
+        select(Post).where(
+            Post.slug == slug,
+            Post.kind == PostKind.PAGE,
+            Post.status == PostStatus.PUBLISHED,
+        )
+    ).scalar_one_or_none()
+
+
 @router.get("/links", response_class=HTMLResponse)
 def links_page(request: Request, db: Session = Depends(get_db)):
-    page = db.execute(
-        select(Post).where(Post.slug == "links", Post.kind == PostKind.PAGE)
-    ).scalar_one_or_none()
+    rules = _page_by_slug(db, "links-rules")
     return render(
         request,
         "links.html",
-        page=page,
         links=links_data.load_links(),
-        page_title_html=markdown_render.render_inline(page.title) if page else "友链",
+        rules_url="/links/rules" if rules else None,
+    )
+
+
+@router.get("/links/rules", response_class=HTMLResponse)
+def links_rules(request: Request, db: Session = Depends(get_db)):
+    page = _page_by_slug(db, "links-rules")
+    if page is None:
+        return not_found(request, message="页面不存在")
+    return render(
+        request,
+        "page.html",
+        page=page,
+        page_title_html=markdown_render.render_inline(page.title),
+        updated=page.updated_at or page.created_at,
+        back_url="/links",
+        back_label="← 返回友链",
     )
 
 

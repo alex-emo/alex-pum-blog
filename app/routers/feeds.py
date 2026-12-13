@@ -93,6 +93,7 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
     urls = [
         f"  <url><loc>{base}/</loc>{home_mod}</url>",
         f"  <url><loc>{base}/tags</loc>{home_mod}</url>",
+        f"  <url><loc>{base}/links</loc>{home_mod}</url>",
     ]
 
     for post in posts:

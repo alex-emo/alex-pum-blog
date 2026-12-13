@@ -689,3 +689,27 @@ html[data-theme="dark"] body.pride-window {
 @media (max-width: 720px) {
   .link-grid { grid-template-columns: 1fr; }
 }
+
+/* 独立说明页（友链规则等） */
+.single-page { max-width: 760px; }
+.single-back {
+  margin: 0 0 1.6rem;
+  font-size: .88rem;
+}
+.single-meta {
+  margin: 0 0 .4rem;
+  font-size: .78rem;
+  color: var(--fg-muted);
+}
+.single-title {
+  font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.4rem);
+  margin: 0 0 1.6rem;
+}
+
+.links-rules {
+  margin: 0 0 1.6rem;
+  font-size: .82rem;
+  color: var(--fg-muted);
+}
+.links-rules a { color: var(--fg-muted); }
+.links-rules a:hover { color: var(--accent); }

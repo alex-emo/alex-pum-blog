@@ -7,10 +7,12 @@
 
 {% block content %}
 <article class="links">
-  <h1 class="page-heading">{{ page_title_html|safe }}</h1>
+  <h1 class="page-heading">友链</h1>
 
-  {% if page and page.content_html %}
-  <div class="prose links-intro">{{ page.content_html|safe }}</div>
+  {% if rules_url %}
+  <p class="links-rules">
+    <a href="{{ rules_url }}">规则与流程 <span aria-hidden="true">→</span></a>
+  </p>
   {% endif %}
 
   {% if links %}
