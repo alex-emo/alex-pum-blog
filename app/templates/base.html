@@ -90,6 +90,10 @@
       <img class="brand-avatar" src="{{ asset_url(settings.site_avatar) }}" alt="" width="28" height="28">
       <span>{{ settings.site_name }}</span>
     </a>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="打开菜单" aria-controls="site-nav" aria-expanded="false">
+      <svg class="icon-bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <nav class="site-nav" id="site-nav" aria-label="主导航">
       <a href="/" {% if url_path == '/' or url_path.startswith('/page/') %}aria-current="page"{% endif %}>首页</a>
       <a href="/tags" {% if url_path.startswith('/tags') or url_path.startswith('/tag/') %}aria-current="page"{% endif %}>标签</a>
@@ -124,6 +128,7 @@
   </div>
 </footer>
 <script src="{{ asset_url('/static/js/theme.js') }}" defer></script>
+<script src="{{ asset_url('/static/js/nav.js') }}" defer></script>
 {% if pride_window %}
 <script src="{{ asset_url('/static/js/petals.js') }}" defer></script>
 {% endif %}
