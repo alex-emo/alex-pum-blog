@@ -2,8 +2,9 @@
 
 {% block body_class %}about-page{% endblock %}
 {% block title %}{{ page.title }} · {{ settings.site_name }}{% endblock %}
-{% block description %}我是草履虫Alex，一名开发者、一名 mtf。这里写一点心情和思考。{% endblock %}
+{% block description %}{{ page.summary or settings.site_description }}{% endblock %}
 {% block canonical %}{{ settings.site_url }}/about{% endblock %}
+{% block og_type %}article{% endblock %}
 
 {% block content %}
 <article class="about">

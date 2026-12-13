@@ -35,6 +35,17 @@
     messageEl.className = "form-msg " + (isError ? "err" : "ok");
   }
 
+  function closeForm() {
+    if (form.hidden) return;
+    form.hidden = true;
+    showMessage("", false);
+    resetReply();
+    if (openButton) {
+      openButton.hidden = false;
+      openButton.focus({ preventScroll: true });
+    }
+  }
+
   function openForm() {
     form.hidden = false;
     if (openButton) openButton.hidden = true;
@@ -46,6 +57,17 @@
   }
 
   if (openButton) openButton.addEventListener("click", openForm);
+
+  // Esc：先撤回回复，再收起表单
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (replyingTo) {
+      cancelReply();
+      showMessage("已取消回复", false);
+      return;
+    }
+    closeForm();
+  });
 
   async function loadCaptcha() {
     captchaImage.alt = "验证码加载中";
@@ -145,7 +167,9 @@
     }
 
     const submitted = contentInput.value.trim();
+    const originalLabel = submitButton.textContent;
     submitButton.disabled = true;
+    submitButton.textContent = "提交中…";
     showMessage("提交中…", false);
 
     try {
@@ -186,6 +210,7 @@
       loadCaptcha();
     } finally {
       submitButton.disabled = false;
+      submitButton.textContent = originalLabel;
     }
   });
 
