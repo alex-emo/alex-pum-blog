@@ -121,6 +121,17 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
         tag_mod = f"<lastmod>{max(whens).date().isoformat()}</lastmod>" if whens else ""
         urls.append(f"  <url><loc>{base}/tag/{tag.slug}</loc>{tag_mod}</url>")
 
+    # 独立页面（关于等）也要进 sitemap
+    pages = db.execute(
+        select(Post)
+        .where(Post.status == PostStatus.PUBLISHED, Post.kind == PostKind.PAGE)
+        .order_by(Post.slug)
+    ).scalars().all()
+    for page in pages:
+        when = to_local(page.updated_at or page.created_at)
+        page_mod = f"<lastmod>{when.date().isoformat()}</lastmod>" if when else ""
+        urls.append(f"  <url><loc>{base}/{page.slug}</loc>{page_mod}</url>")
+
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {chr(10).join(urls)}
