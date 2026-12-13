@@ -58,6 +58,16 @@ class Settings:
         self.media_dir: Path = Path(os.getenv("MEDIA_DIR") or (BASE_DIR / "media"))
         self.media_url_prefix: str = "/media"
 
+        # ---- 正文字体（按文章生成子集用） ----
+        self.font_regular: str = os.getenv(
+            "FONT_REGULAR", "/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc"
+        )
+        self.font_bold: str = os.getenv(
+            "FONT_BOLD", "/usr/share/fonts/noto-cjk/NotoSerifCJK-Bold.ttc"
+        )
+        self.font_regular_index: int = _int("FONT_REGULAR_INDEX", 2)
+        self.font_bold_index: int = _int("FONT_BOLD_INDEX", 2)
+
         # ---- 安全 ----
         self.secret_key: str = os.getenv("SECRET_KEY") or ""
         if not self.secret_key:
