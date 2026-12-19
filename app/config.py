@@ -102,6 +102,8 @@ class Settings:
         self.debug: bool = _bool("DEBUG", False)
         # 访问日志（IP / UA / 路径 / 状态码）输出到 stdout，journal 可查
         self.access_log: bool = _bool("ACCESS_LOG", True)
+        # 拒绝墙内搜索引擎爬虫（百度/360/搜狗/神马/头条/华为）；它们仍可通过 robots.txt 获知
+        self.block_cn_crawlers: bool = _bool("BLOCK_CN_CRAWLERS", True)
         # 主题色覆盖（后台可改）；空串表示用 DEFAULT_SEED（薄荷绿 #68D391）
         self.accent_color: str = os.getenv("ACCENT_COLOR", "#68D391")
 
