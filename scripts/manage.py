@@ -25,6 +25,7 @@ from app.database import SessionLocal, engine  # noqa: E402
 from app.markdown_render import pygments_css, render_with_toc  # noqa: E402
 from app.migrations.runner import upgrade_all  # noqa: E402
 from app.security import hash_password  # noqa: E402
+from app.utils.timez import format_dt_full  # noqa: E402
 
 
 def cmd_migrate(_args: argparse.Namespace) -> None:
@@ -120,10 +121,10 @@ def cmd_device_list(_args: argparse.Namespace) -> None:
         return
     for d in rows:
         status = "已绑定" if d.enrolled_at else "待绑定"
-        enrolled = d.enrolled_at.strftime("%Y-%m-%d %H:%M") if d.enrolled_at else "-"
-        seen = d.last_seen_at.strftime("%Y-%m-%d %H:%M") if d.last_seen_at else "-"
+        enrolled = format_dt_full(d.enrolled_at) or "-"
+        seen = format_dt_full(d.last_seen_at) or "-"
         print(f"{d.id}  {status}  {d.name}")
-        print(f"    创建={d.created_at:%Y-%m-%d %H:%M} 绑定={enrolled} 最近={seen}")
+        print(f"    创建={format_dt_full(d.created_at)} 绑定={enrolled} 最近={seen}")
         if d.last_ip or d.user_agent:
             print(f"    ip={d.last_ip or '-'} ua={(d.user_agent or '')[:80]}")
 
