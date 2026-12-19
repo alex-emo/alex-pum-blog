@@ -145,7 +145,7 @@ html[data-theme="dark"] {
 
   /* 交互反馈 */
   --area-hover-tint: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface));
-  --area-focus-ring: 0 0 0 2px var(--c-accent);
+  --area-focus-ring: 0 0 0 var(--focus-ring-width) var(--c-accent);
   --area-shadow: var(--c-shadow);
 }
 

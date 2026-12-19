@@ -1,0 +1,67 @@
+/* ============================================================
+   全站可调设计变量（非颜色）
+   ------------------------------------------------------------
+   颜色统一在 palette.css；这里集中放不随主题色变化、但可以按喜好
+   统一调整的圆角 / 字体 / 版面宽度 / 透明度 / 动效 / 层级 / 焦点等。
+   前台 style.css 与后台 admin.css 共用这里的变量。
+   ============================================================ */
+:root {
+  /* -------- 圆角 -------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* -------- 字体 -------- */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "Blog Serif", "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* -------- 字号与行高 -------- */
+  --text-base: 16px;
+  --line-height-base: 1.75;
+  --line-height-heading: 1.35;
+  --line-height-prose: 1.9;
+  --admin-text-base: 15px;
+  --admin-line-height: 1.6;
+  --title-page: clamp(1.9rem, 1.55rem + 1.1vw, 2.35rem);
+  --title-page-mobile: 1.5rem;
+  --title-post: clamp(1.9rem, 4vw, 2.55rem);
+  --title-post-mobile: 1.7rem;
+  --title-about: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+
+  /* -------- 版面宽度 -------- */
+  --wrap: 1180px;
+  --wrap-post: 1320px;
+  --header-h: 4rem;
+  --sidebar-width: 250px;
+  --content-width: 800px;
+  --links-width: 960px;
+  --about-portrait-width: 420px;
+  --admin-sidebar-width: 220px;
+
+  /* -------- 透明度 -------- */
+  --opacity-disabled: .55;
+  --opacity-weak: .4;
+  --opacity-pending: .72;
+  --opacity-pager-disabled: .45;
+  --opacity-canvas: .85;
+
+  /* -------- 动效 -------- */
+  --duration-fast: .15s;
+  --duration-base: .2s;
+  --ease-standard: ease;
+
+  /* -------- 层级 -------- */
+  --z-canvas: 3;
+  --z-header: 30;
+  --z-menu: 40;
+  --z-toast: 50;
+  --z-skip: 100;
+
+  /* -------- 焦点 / 模糊 -------- */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --header-blur: 12px;
+}
