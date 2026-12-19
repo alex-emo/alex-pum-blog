@@ -22,3 +22,6 @@ blog/
 # 配色预览产物
 palette-preview*
 palette-*.png
+
+# 运行时按主体色生成
+app/static/css/palette.css

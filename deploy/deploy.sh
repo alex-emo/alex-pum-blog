@@ -20,6 +20,7 @@ rsync -avz --delete \
   --exclude venv --exclude __pycache__ --exclude '*.pyc' \
   --exclude .env --exclude blog.db --exclude 'blog.db-*' \
   --exclude media --exclude backups --exclude .git \
+  --exclude 'app/static/css/palette.css' \
   "$HERE/" "$REMOTE:$APP_DIR/"
 
 # 运行时可写的目录（生成的 palette.css、上传的媒体）交还给应用用户
