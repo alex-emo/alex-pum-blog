@@ -29,6 +29,14 @@
     <h1 class="login-title">{{ settings.site_name }}</h1>
     <p class="login-sub muted">登录后可以写文章、审评论。</p>
 
+    {% if device_required or not device_trusted %}
+    <div class="login-notice" role="status">
+      <p>本设备尚未加入后台设备白名单，无法登录。</p>
+      <p><a href="/admin/device?next={{ next_url|urlencode }}">使用设备码绑定此设备 →</a></p>
+      <p class="muted">设备码需在服务器上执行 <code>venv/bin/python -m scripts.manage device-add 设备名</code> 生成。</p>
+    </div>
+    {% endif %}
+
     <form id="login-form" novalidate>
       <div class="field">
         <label for="username">用户名</label>

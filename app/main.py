@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import palette, models, tokens
+from app import devices, palette, models, tokens
 from app.accesslog import AccessLogMiddleware, setup_access_log
 from app.config import settings
 from app.database import SessionLocal, engine
@@ -111,6 +111,36 @@ async def add_response_headers(request: Request, call_next):
     if path.startswith("/admin") or path.startswith("/api/admin"):
         response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
     return response
+
+
+# 后台设备白名单：除登录页与设备绑定页外，/admin 与 /api/admin 都要求可信设备 Cookie。
+# 新设备只能用服务器命令 `manage device-add` 生成的设备码在 /admin/device 绑定。
+_ADMIN_DEVICE_EXEMPT = ("/admin/login", "/admin/device")
+
+
+@app.middleware("http")
+async def admin_device_gate(request: Request, call_next):
+    if not settings.admin_device_whitelist:
+        return await call_next(request)
+    path = request.url.path
+    if not (path == "/admin" or path.startswith("/admin/") or path.startswith("/api/admin/")):
+        return await call_next(request)
+    if path in _ADMIN_DEVICE_EXEMPT:
+        return await call_next(request)
+    with SessionLocal() as db:
+        trusted = devices.is_trusted(request, db)
+    if trusted:
+        return await call_next(request)
+    if path.startswith("/api/"):
+        return JSONResponse(
+            {
+                "detail": "此设备不在后台白名单中。请在服务器执行 "
+                "`venv/bin/python -m scripts.manage device-add 设备名` 生成设备码，"
+                "然后在 /admin/device 完成绑定。"
+            },
+            status_code=403,
+        )
+    return RedirectResponse("/admin/login?device=required", status_code=303)
 
 
 if settings.access_log:

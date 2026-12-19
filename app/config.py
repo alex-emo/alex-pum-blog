@@ -89,6 +89,11 @@ class Settings:
 
         self.session_cookie: str = os.getenv("SESSION_COOKIE", "blog_admin_session")
         self.session_max_age: int = _int("SESSION_MAX_AGE", 14 * 24 * 3600)  # 14 天
+        # 后台设备白名单（可信设备 Cookie）
+        self.admin_device_whitelist: bool = _bool("ADMIN_DEVICE_WHITELIST", True)
+        self.device_cookie: str = os.getenv("DEVICE_COOKIE", "blog_admin_device")
+        self.device_cookie_max_age: int = _int("DEVICE_COOKIE_MAX_AGE", 365 * 24 * 3600)
+        self.device_enroll_ttl: int = _int("DEVICE_ENROLL_TTL", 1800)  # 设备码 30 分钟
 
         # ---- 站点行为 ----
         self.page_size: int = _int("PAGE_SIZE", 10)

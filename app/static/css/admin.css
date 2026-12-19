@@ -302,3 +302,22 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 }
 
 .admin-table tbody tr:hover { background: var(--hover-tint); }
+
+/* 登录页 / 设备绑定页提示 */
+.login-notice {
+  margin: 0 0 1rem;
+  padding: .7rem .85rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--area-admin-card-bg, var(--bg-elevated));
+  border: 1px solid var(--border-control, var(--border));
+  font-size: .86rem;
+  line-height: 1.55;
+}
+.login-notice p { margin: .15rem 0; }
+.login-note {
+  margin: 1.1rem 0 0;
+  font-size: .8rem;
+  line-height: 1.6;
+  word-break: break-all;
+}
+.login-note code { font-size: .78rem; }

@@ -6,7 +6,9 @@
 
 **前台**：文章列表分页、标签、搜索、Markdown 详情（代码高亮、目录、数学公式、删除线）、上下篇、RSS、sitemap、robots、深浅色自适应、移动端适配。
 
-**后台**（`/admin`）：密码登录、仪表盘、文章增删改（实时预览、粘贴/拖拽上传图片、Ctrl+S 保存）、评论审核（通过/拒绝/删除）。
+**后台**（`/admin`）：密码登录 + 设备白名单、仪表盘、文章增删改（实时预览、粘贴/拖拽上传图片、Ctrl+S 保存）、评论审核（通过/拒绝/删除）。
+
+**设备白名单**：后台只接受已绑定的浏览器（可信设备 Cookie）。新设备只能在服务器用命令生成一次性设备码，在自己的浏览器打开 `/admin/device` 绑定后才能登录；清缓存/换浏览器需要重新绑定，服务器删除设备后已登录会话立即失效。
 
 **评论**：匿名可评，自建图片验证码 + 蜜罐字段 + IP 限流（30 秒 1 条、每小时 40 次尝试），提交后直接显示，后台可删除。
 
@@ -23,7 +25,8 @@ app/
 ├── database.py         SQLite + WAL，get_db 依赖
 ├── models.py           Post / Tag / Comment / AdminUser
 ├── schemas.py          Pydantic 入出参
-├── security.py         argon2 密码 + itsdangerous 会话 cookie + CSRF
+├── security.py         argon2 密码 + itsdangerous 会话/设备 cookie + CSRF
+├── devices.py          后台设备白名单（设备码登记、可信设备校验）
 ├── captcha.py          自建验证码（Pillow）
 ├── ratelimit.py        内存滑动窗口限流
 ├── media.py            图片处理与存储
@@ -35,7 +38,7 @@ app/
 ├── templates/          Jinja2 模板（含 admin/）
 └── static/             CSS / JS / favicon
 scripts/
-├── manage.py           migrate、create-admin、reset-password、export-css
+├── manage.py           migrate、create-admin、reset-password、build-palette、device-*、export-css
 ├── backup.py           数据库 + 媒体备份
 └── smoke_test.py       30 项冒烟测试
 deploy/                 nginx、systemd、备份 timer、部署文档
@@ -68,6 +71,11 @@ venv/bin/python -m scripts.smoke_test # 30 项浏览器/接口冒烟
 # 改密码
 venv/bin/python -m scripts.manage reset-password admin
 
+# 后台设备白名单（服务器上执行；输出一次性设备码，在目标浏览器 /admin/device 输入）
+venv/bin/python -m scripts.manage device-add "我的电脑"      # --ttl 3600 指定设备码有效期（秒）
+venv/bin/python -m scripts.manage device-list
+venv/bin/python -m scripts.manage device-remove "我的电脑"   # 也可填设备 id；移除后该设备已登录的会话立即失效
+
 # 生成代码高亮 CSS（改了主题才需要）
 venv/bin/python -m scripts.manage export-css app/static/css/pygments.css
 
@@ -83,7 +91,9 @@ venv/bin/python -m scripts.backup --keep 14
 
 | 变量 | 说明 |
 | --- | --- |
-| `SECRET_KEY` | 会话签名密钥，生产必填，泄露等于后台失守 |
+| `SECRET_KEY` | 会话签名密钥，生产必填，泄露等于后台失守（同时签署设备白名单 Cookie） |
+| `ADMIN_DEVICE_WHITELIST` | 默认 1：开启后台设备白名单；本地调试可设 0 关闭 |
+| `DEVICE_ENROLL_TTL` | 一次性设备码有效期（秒，默认 1800） |
 | `COOKIE_SECURE` | HTTPS 部署置 1 |
 | `DEBUG` | 生产置 0，关闭 `/api/docs` |
 | `SITE_URL` | 用于 RSS / sitemap / 分享卡片绝对地址 |
