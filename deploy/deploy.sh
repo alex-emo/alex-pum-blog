@@ -12,6 +12,7 @@ fi
 
 APP_DIR="${APP_DIR:-/srv/blog}"
 SERVICE="${SERVICE:-blog}"
+APP_USER="${APP_USER:-blog}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "==> 同步代码到 $REMOTE:$APP_DIR"
@@ -21,10 +22,13 @@ rsync -avz --delete \
   --exclude media --exclude backups --exclude .git \
   "$HERE/" "$REMOTE:$APP_DIR/"
 
+# 运行时可写的目录（生成的 palette.css、上传的媒体）交还给应用用户
+ssh "$REMOTE" "sudo chown -R $APP_USER:$APP_USER $APP_DIR/app/static/css $APP_DIR/media"
+
 echo "==> 远程迁移 + 重启"
 ssh "$REMOTE" "set -e
 cd $APP_DIR
-sudo -u blog venv/bin/python -m scripts.manage migrate
+sudo -u $APP_USER venv/bin/python -m scripts.manage migrate
 systemctl restart $SERVICE
 sleep 2
 systemctl is-active $SERVICE
