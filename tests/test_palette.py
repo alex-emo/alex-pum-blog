@@ -32,6 +32,11 @@ def test_extreme_seeds_fall_back_to_monochrome():
     cream = palette.derive_palette("#F7F5EF")
     assert cream["mode"] == "monochrome"
     assert cream["light_page"] == "#f7f5ef"
+    # 中浅极端色（如 #dad7cd）也要能作为页底并通过对比度，不能抛异常
+    warm = palette.derive_palette("#dad7cd")
+    assert warm["mode"] == "monochrome"
+    assert warm["light_page"] == "#dad7cd"
+    assert palette.check_palette(warm) == []
     dark = palette.derive_palette("#1A1614")
     assert dark["mode"] == "monochrome"
     assert dark["dark_page"] == "#1a1614"

@@ -252,16 +252,24 @@ def _monochrome_palette(seed: str | None = None) -> dict[str, str]:
             palette["light_surface_muted"] = oklch_to_hex(0.94, C * 0.8, H)
             palette["light_code"] = oklch_to_hex(0.93, C * 0.9, H)
             palette["light_border"] = oklch_to_hex(0.885, C * 1.1, H)
-            # 文字用同色相的深中性色，保留一点纸感
-            palette["light_fg"] = oklch_to_hex(0.235, max(C, 0.008) * 1.4, H)
-            palette["light_fg_muted"] = oklch_to_hex(0.465, max(C, 0.008) * 1.0, H)
-            palette["light_fg_faint"] = oklch_to_hex(0.515, max(C, 0.008) * 0.8, H)
+            # 文字用同色相的深中性色，保留一点纸感；底色越深，文字也相应压深保对比
+            tone = max(0.0, 0.86 - L)
+            palette["light_fg"] = oklch_to_hex(0.21, max(C, 0.008) * 1.4, H)
+            palette["light_fg_muted"] = oklch_to_hex(0.40 - tone * 0.6, max(C, 0.008) * 1.0, H)
+            palette["light_fg_faint"] = oklch_to_hex(0.44 - tone * 0.6, max(C, 0.008) * 0.8, H)
+            palette["light_border_control"] = _find_control_border(
+                [palette["light_page"], palette["light_surface"], palette["light_surface_muted"]],
+                H, max(C, 0.008) * 2.0, True,
+            )
         elif L <= 0.30 and C <= 0.04:
             # 近黑：作为深色页面底色
             palette["dark_page"] = raw
             palette["dark_surface"] = oklch_to_hex(min(0.32, L + 0.06), C * 0.6, H)
             palette["dark_surface_muted"] = oklch_to_hex(min(0.38, L + 0.11), C * 0.7, H)
             palette["dark_border"] = oklch_to_hex(min(0.50, L + 0.22), C * 0.8, H)
+    # 极端色改写底色后若不满足对比度，就退回标准黑白版（不允许因此中断页面渲染）
+    if check_palette(palette):
+        return _monochrome_base()
     return palette
 
 
@@ -493,8 +501,7 @@ def derive_palette(
     if palette is None:
         candidate = _monochrome_palette(raw)
         if check_palette(candidate):
-            # 理论上不会发生；保持可观测
-            raise RuntimeError("monochrome palette failed contrast checks")
+            candidate = _monochrome_base()
         palette = candidate
         palette["mode"] = "monochrome"
 
@@ -581,7 +588,12 @@ def current_palette() -> dict[str, str]:
     seed = current_seed()
     cached = _palette_cache.get(seed)
     if cached is None:
-        cached = derive_palette(seed)
+        try:
+            cached = derive_palette(seed)
+        except Exception:  # noqa: BLE001 - 配色失败绝不阻断页面渲染
+            cached = _monochrome_base()
+            cached["mode"] = "monochrome"
+            cached["seed"] = seed
         _palette_cache.clear()
         _palette_cache[seed] = cached
     return cached
