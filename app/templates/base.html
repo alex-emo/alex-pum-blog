@@ -23,8 +23,9 @@
   {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
   <link rel="canonical" href="{% block canonical %}{{ settings.site_url }}{{ request.url.path }}{% endblock %}">
   <meta name="author" content="{{ settings.site_author }}">
-  <meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <!-- 与 palette.css 的 --c-page 保持同一组色值 -->
+  <meta name="theme-color" content="#0f141a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
 
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="{{ settings.site_name }}">
@@ -47,12 +48,22 @@
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('/static/img/apple-touch-icon.png') }}">
   <link rel="manifest" href="{{ asset_url('/static/site.webmanifest') }}">
   <link rel="alternate" type="application/rss+xml" title="{{ settings.site_name }}" href="/rss.xml">
+  <link rel="stylesheet" href="{{ asset_url('/static/css/palette.css') }}">
   <link rel="stylesheet" href="{{ asset_url('/static/css/style.css') }}">
   <link rel="stylesheet" href="{{ asset_url('/static/css/pygments.css') }}">
   {% if settings.accent_color %}
   <style>
-    :root { --accent: {{ settings.accent_color }}; --accent-strong: color-mix(in srgb, {{ settings.accent_color }} 72%, #000); }
-    html[data-theme="dark"] { --accent: color-mix(in srgb, {{ settings.accent_color }} 65%, #fff); }
+    /* 自定义主色：覆盖 palette.css 的主色基元，其余区域变量自动跟随 */
+    :root {
+      --c-accent: {{ settings.accent_color }};
+      --c-accent-strong: color-mix(in srgb, {{ settings.accent_color }} 78%, #000);
+      --c-accent-soft: color-mix(in srgb, {{ settings.accent_color }} 12%, #fff);
+    }
+    html[data-theme="dark"] {
+      --c-accent: color-mix(in srgb, {{ settings.accent_color }} 62%, #fff);
+      --c-accent-strong: color-mix(in srgb, {{ settings.accent_color }} 38%, #fff);
+      --c-accent-soft: color-mix(in srgb, {{ settings.accent_color }} 25%, #0f141a);
+    }
   </style>
   {% endif %}
   {% if has_math %}
