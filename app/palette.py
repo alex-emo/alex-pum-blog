@@ -249,9 +249,9 @@ def _monochrome_palette(seed: str | None = None) -> dict[str, str]:
             # 暖白/纸感：作为浅色页面底色，其余浅色中性色围绕它微调
             palette["light_page"] = raw
             palette["light_surface"] = oklch_to_hex(min(0.995, L + 0.02), C * 0.6, H)
-            palette["light_surface_muted"] = oklch_to_hex(0.94, C * 0.8, H)
-            palette["light_code"] = oklch_to_hex(0.93, C * 0.9, H)
-            palette["light_border"] = oklch_to_hex(0.885, C * 1.1, H)
+            palette["light_surface_muted"] = oklch_to_hex(max(0.84, L - 0.02), C * 0.9, H)
+            palette["light_code"] = oklch_to_hex(max(0.82, L - 0.03), C * 1.1, H)
+            palette["light_border"] = oklch_to_hex(max(0.78, L - 0.07), C * 1.2, H)
             # 文字用同色相的深中性色，保留一点纸感；底色越深，文字也相应压深保对比
             tone = max(0.0, 0.86 - L)
             palette["light_fg"] = oklch_to_hex(0.21, max(C, 0.008) * 1.4, H)
@@ -315,19 +315,21 @@ def _chromatic_palette(seed: str) -> dict[str, str]:
     # 彩度限幅：种子可能很艳，但中性色只取极小彩度，主色限制在 0.06–0.24
     C_seed = _clamp(C0, 0.06, 0.24)
     n = _clamp(C_seed * 0.06, 0.004, 0.014)
+    # 浅色底色的彩度：不再取极小值，避免页面与卡片看起来是「纯白」
+    tint = _clamp(C_seed * 0.12, 0.010, 0.022)
 
     out: dict[str, str] = {}
 
-    # ---- 浅色中性色（明度固定，文本对比度稳定）
-    page = oklch_to_hex(0.978, n, H)
-    surface = oklch_to_hex(0.997, n * 0.5, H)
-    surface_muted = oklch_to_hex(0.955, n * 1.2, H)
-    fg = oklch_to_hex(0.235, n * 1.6, H)
-    muted = oklch_to_hex(0.465, n * 1.2, H)
-    faint = oklch_to_hex(0.515, n, H)
-    border = oklch_to_hex(0.900, n * 1.2, H)
-    border_control = _find_control_border([page, surface, surface_muted], H, n * 2.0, True)
-    code = oklch_to_hex(0.940, n * 1.4, H)
+    # ---- 浅色中性色（明度固定，文本对比度稳定）；底色带主体色相，离纯白有明显距离
+    page = oklch_to_hex(0.950, tint, H)
+    surface = oklch_to_hex(0.988, tint * 0.45, H)
+    surface_muted = oklch_to_hex(0.920, tint * 1.2, H)
+    fg = oklch_to_hex(0.225, n * 1.6, H)
+    muted = oklch_to_hex(0.425, n * 1.2, H)
+    faint = oklch_to_hex(0.470, n, H)
+    border = oklch_to_hex(0.860, n * 1.4, H)
+    border_control = _find_control_border([page, surface, surface_muted], H, max(0.008, C_seed * 0.05), True)
+    code = oklch_to_hex(0.910, tint * 1.25, H)
 
     out.update(
         light_page=page,
@@ -342,7 +344,7 @@ def _chromatic_palette(seed: str) -> dict[str, str]:
     )
 
     # ---- 浅色主色族
-    soft = oklch_to_hex(0.955, min(C_seed * 0.10, 0.030), H)
+    soft = oklch_to_hex(0.922, min(C_seed * 0.14, 0.045), H)
     out["light_accent_soft"] = soft
 
     # 填充主色：夹到合适明度；on-accent 选对比度更高的白/黑字

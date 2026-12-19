@@ -21,31 +21,31 @@
   color-scheme: light;
 
   /* 中性色：背景 / 表面 / 文字 / 边框 */
-  --c-page: #f4f9f5;
-  --c-surface: #fcfffd;
-  --c-surface-muted: #ebf2ed;
-  --c-fg: #19201b;
-  --c-fg-muted: #555b57;
-  --c-fg-faint: #646965;
-  --c-border: #d9e0db;
+  --c-page: #e6f2ea;
+  --c-surface: #f7fdf9;
+  --c-surface-muted: #dbe9df;
+  --c-fg: #171e19;
+  --c-fg-muted: #4a504c;
+  --c-fg-faint: #575c59;
+  --c-border: #cbd3ce;
   /* 表单控件专用边框：对页面/表面 >= 3:1，装饰性边框仍用 --c-border */
-  --c-border-control: #828c85;
+  --c-border-control: #7d827f;
 
   /* 主色族（由主体色推导） */
   --c-accent: #229759;
-  --c-accent-strong: #00562e;
-  --c-accent-soft: #e9f3ec;
-  --c-accent-deep: #003e1f;
+  --c-accent-strong: #00502a;
+  --c-accent-soft: #dce9e0;
+  --c-accent-deep: #00381c;
   --c-on-accent: #0b1020;
-  --c-link: #00703d;
-  --c-link-hover: #003e1f;
+  --c-link: #006a39;
+  --c-link-hover: #00381c;
 
   /* 状态色（固定，不随主体色变化） */
   --c-danger: #c0392b;
   --c-ok: #1e7a4d;
 
   /* 代码块底色 */
-  --c-code: #e5eee8;
+  --c-code: #d7e6db;
 
   /* 投影 */
   --c-shadow: rgba(0, 0, 0, .22);
