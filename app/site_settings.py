@@ -39,7 +39,7 @@ FIELDS: tuple[Field, ...] = (
     Field("site_x", "X 用户名", "text", "联系方式", "不带 @"),
     Field("site_telegram", "Telegram 用户名", "text", "联系方式", "不带 @，用于 t.me 链接"),
     Field("site_github", "GitHub 用户名", "text", "联系方式", "不带 @，用于 github.com 链接"),
-    Field("accent_color", "主题色", "color", "外观", "留空使用默认蓝色，例如 #2f6fed"),
+    Field("accent_color", "主题色", "color", "外观", "填 #RRGGBB，自动推导整套浅/深配色并做对比度校验；留空用默认薄荷绿 #68D391"),
     Field("page_size", "每页文章数", "int", "显示", minimum=1, maximum=50),
     Field("comment_require_approval", "评论需要审核", "bool", "评论", "开启后评论先进入待审"),
     Field("comment_rate_seconds", "评论间隔（秒）", "int", "评论", "同一 IP 两次评论的最短间隔", 1, 3600),

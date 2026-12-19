@@ -91,6 +91,15 @@ def cmd_reset_password(args: argparse.Namespace) -> None:
     print(f"已重置 {args.username} 的密码")
 
 
+def cmd_build_palette(args: argparse.Namespace) -> None:
+    from app import palette
+
+    seed = (args.seed or "").strip() or palette.current_seed()
+    path = palette.write_palette(seed)
+    result = palette.derive_palette(seed)
+    print(f"配色已写入 {path}（seed={result['seed']} mode={result['mode']}）")
+
+
 def cmd_export_css(args: argparse.Namespace) -> None:
     target = Path(args.path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -115,6 +124,10 @@ def main() -> None:
     p_reset.add_argument("username")
     p_reset.add_argument("--password", help="不传则交互式输入")
     p_reset.set_defaults(func=cmd_reset_password)
+
+    p_pal = sub.add_parser("build-palette", help="按主体色重新生成全站配色 CSS")
+    p_pal.add_argument("--seed", help="临时指定主体色，如 #68D391（默认用站点设置）")
+    p_pal.set_defaults(func=cmd_build_palette)
 
     p_css = sub.add_parser("export-css", help="导出代码高亮 CSS")
     p_css.add_argument("path")

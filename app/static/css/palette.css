@@ -1,4 +1,11 @@
 /* ============================================================
+   全站配色方案（由 app/palette.py 自动生成，请勿手改）
+   主体色种子：#68d391    模式：chromatic
+   可行范围（OKLCH）：C >= 0.02，0.18 <= L <= 0.92；
+   超出范围的灰/黑白/过暗/过亮主体色回退为「黑白版」主题。
+   修改种子后运行：venv/bin/python -m scripts.manage build-palette
+   ============================================================ */
+/* ============================================================
    全站配色方案（唯一的色值来源）
    ------------------------------------------------------------
    前台 style.css 与后台 admin.css 都不再写具体色值，只引用这里的变量。
@@ -6,7 +13,7 @@
      1. 色板基元（只有这里出现 #xxx / rgba）
      2. 区域语义（各区域用到的颜色在这里统一分配）
      3. 旧变量别名（兼容既有规则，统一映射到基元）
-   新增颜色时：先加基元，再在“区域语义”里分配，不要在组件里写死。
+   生成方式：app/palette.py 从主体色推导，写入 app/static/css/palette.css。
    ============================================================ */
 
 /* ============================================================ 1. 色板基元（浅色） */
@@ -14,31 +21,36 @@
   color-scheme: light;
 
   /* 中性色：背景 / 表面 / 文字 / 边框 */
-  --c-page: #f6f8fb;
-  --c-surface: #ffffff;
-  --c-surface-muted: #edf2f8;
-  --c-fg: #16202b;
-  --c-fg-muted: #5b6b7c;
-  --c-fg-faint: #8b9cb0;
-  --c-border: #dde5ef;
+  --c-page: #f4f9f5;
+  --c-surface: #fcfffd;
+  --c-surface-muted: #ebf2ed;
+  --c-fg: #19201b;
+  --c-fg-muted: #555b57;
+  --c-fg-faint: #646965;
+  --c-border: #d9e0db;
+  /* 表单控件专用边框：对页面/表面 >= 3:1，装饰性边框仍用 --c-border */
+  --c-border-control: #828c85;
 
-  /* 主色（全站唯一彩色）：蓝 */
-  --c-accent: #2f6fed;
-  --c-accent-strong: #1b53c4;
-  --c-accent-soft: #e8efff;
-  --c-on-accent: #ffffff;
+  /* 主色族（由主体色推导） */
+  --c-accent: #229759;
+  --c-accent-strong: #00562e;
+  --c-accent-soft: #e9f3ec;
+  --c-accent-deep: #003e1f;
+  --c-on-accent: #0b1020;
+  --c-link: #00703d;
+  --c-link-hover: #003e1f;
 
-  /* 状态色 */
+  /* 状态色（固定，不随主体色变化） */
   --c-danger: #c0392b;
   --c-ok: #1e7a4d;
 
   /* 代码块底色 */
-  --c-code: #eff4fb;
+  --c-code: #e5eee8;
 
   /* 投影 */
   --c-shadow: rgba(0, 0, 0, .22);
 
-  /* 年度旗帜（仅 11.10–11.25 使用，不参与日常配色） */
+  /* 年度旗帜（仅 11.10–11.25 使用，不参与日常配色，不随主体色变化） */
   --c-flag-blue: rgba(91, 206, 250, .34);
   --c-flag-pink: rgba(245, 169, 184, .32);
   --c-flag-white: rgba(255, 255, 255, .55);
@@ -51,23 +63,24 @@
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --c-page: #0f141a;
-  --c-surface: #151c24;
-  --c-surface-muted: #161d26;
-  --c-fg: #e6edf6;
-  --c-fg-muted: #9cadc1;
-  --c-fg-faint: #6f8299;
-  --c-border: #26313d;
+  --c-page: #0f1410;
+  --c-surface: #181d19;
+  --c-surface-muted: #212723;
+  --c-fg: #e5eee7;
+  --c-fg-muted: #b6bcb8;
+  --c-fg-faint: #a1a6a2;
+  --c-border: #393f3a;
+  --c-border-control: #69736c;
 
-  --c-accent: #7aa7ff;
-  --c-accent-strong: #a9c5ff;
-  --c-accent-soft: #182739;
+  --c-accent: #73de9c;
+  --c-accent-strong: #5dc987;
+  --c-accent-soft: #1d2c22;
+  --c-accent-deep: #5dc987;
   --c-on-accent: #0b1020;
+  --c-link: #41af6f;
+  --c-link-hover: #6bd694;
 
-  --c-danger: #ff8b80;
-  --c-ok: #5fca8a;
-
-  --c-code: #111a23;
+  --c-code: #080e0a;
 }
 
 /* ============================================================ 2. 区域语义（按区域分配，组件只引用这些） */
@@ -77,7 +90,7 @@ html[data-theme="dark"] {
   --area-page-fg: var(--c-fg);
 
   /* 顶部导航 */
-  --area-header-bg: color-mix(in srgb, var(--c-page) 86%, transparent);
+  --area-header-bg: color-mix(in srgb, var(--c-page) 90%, transparent);
   --area-header-fg: var(--c-fg);
   --area-header-border: var(--c-border);
 
@@ -108,8 +121,8 @@ html[data-theme="dark"] {
   --area-chip-fg: var(--c-fg-muted);
 
   /* 链接 / 主按钮 */
-  --area-link: var(--c-accent);
-  --area-link-hover: var(--c-accent-strong);
+  --area-link: var(--c-link);
+  --area-link-hover: var(--c-link-hover);
   --area-button-primary-bg: var(--c-accent);
   --area-button-primary-bg-hover: var(--c-accent-strong);
   --area-button-primary-fg: var(--c-on-accent);
@@ -118,13 +131,13 @@ html[data-theme="dark"] {
 
   /* 表单 / 输入框 */
   --area-input-bg: var(--c-page);
-  --area-input-border: var(--c-border);
+  --area-input-border: var(--c-border-control);
   --area-input-fg: var(--c-fg);
   --area-input-focus: var(--c-accent);
 
   /* 页脚 */
   --area-footer-bg: transparent;
-  --area-footer-fg: var(--c-fg-faint);
+  --area-footer-fg: var(--c-fg-muted);
   --area-footer-border: var(--c-border);
 
   /* 后台 */
@@ -139,7 +152,7 @@ html[data-theme="dark"] {
 
   /* 交互反馈 */
   --area-hover-tint: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface));
-  --area-focus-ring: 0 0 0 3px color-mix(in srgb, var(--c-accent) 32%, transparent);
+  --area-focus-ring: 0 0 0 2px var(--c-accent);
   --area-shadow: var(--c-shadow);
 }
 
@@ -152,14 +165,19 @@ html[data-theme="dark"] {
   --fg-muted: var(--c-fg-muted);
   --fg-faint: var(--c-fg-faint);
   --border: var(--c-border);
+  --border-control: var(--c-border-control);
   --accent: var(--c-accent);
   --accent-strong: var(--c-accent-strong);
   --accent-soft: var(--c-accent-soft);
+  --accent-deep: var(--c-accent-deep);
   --accent-contrast: var(--c-on-accent);
+  --link: var(--c-link);
+  --link-hover: var(--c-link-hover);
   --code-bg: var(--c-code);
   --danger: var(--c-danger);
   --ok: var(--c-ok);
   --hover-tint: var(--area-hover-tint);
+  --focus-ring: var(--area-focus-ring);
   --shadow: none;
   --shadow-hover: none;
 }

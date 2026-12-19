@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from app.config import settings
 from app.database import SessionLocal
 from app.markdown_render import strip_inline
-from app import models
+from app import models, palette
 from app.utils.text import reading_minutes
 from app.utils.timez import format_dt, format_dt_full, isoformat_local
 
@@ -157,6 +157,7 @@ def render(
         "query": dict(request.query_params),
         "stats": site_stats(),
         "pride_window": in_pride_window(),
+        "palette": palette.current_palette(),
         **context,
     }
     html = templates.get_template(name).render(**ctx)

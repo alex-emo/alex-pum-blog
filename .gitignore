@@ -18,3 +18,7 @@ text/
 
 # 模板仓库（独立 git 仓库，见 blog/blog/）
 blog/
+
+# 配色预览产物
+palette-preview*
+palette-*.png
