@@ -143,26 +143,10 @@ def sitemap(db: Session = Depends(get_db)) -> Response:
     return Response(xml, media_type="application/xml; charset=utf-8", headers=_RSS_HEADERS)
 
 
-_CN_CRAWLER_GROUPS = (
-    "Baiduspider",
-    "360Spider",
-    "HaosouSpider",
-    "Sogou web spider",
-    "Sogou inst spider",
-    "YisouSpider",
-    "Bytespider",
-    "PetalBot",
-)
-
-
 @router.get("/robots.txt")
 def robots() -> Response:
-    lines = ["User-agent: *", "Allow: /", "Disallow: /admin"]
-    for agent in _CN_CRAWLER_GROUPS:
-        lines += ["", f"User-agent: {agent}", "Disallow: /"]
-    lines += ["", f"Sitemap: {settings.site_url}/sitemap.xml", ""]
     return Response(
-        "\n".join(lines),
+        f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {settings.site_url}/sitemap.xml\n",
         media_type="text/plain; charset=utf-8",
         headers=_RSS_HEADERS,
     )

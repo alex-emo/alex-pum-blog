@@ -81,39 +81,6 @@ app = FastAPI(
     openapi_url="/api/openapi.json" if settings.debug else None,
 )
 
-# 墙内搜索引擎爬虫 UA 关键词（小写匹配）。站点无 ICP 备案，不想被这些引擎收录。
-_CN_CRAWLER_MARKERS = (
-    "baiduspider",
-    "360spider",
-    "haosouspider",
-    "sogou web spider",
-    "sogou inst spider",
-    "sogou news spider",
-    "sogou spider",
-    "yisouspider",
-    "bytespider",
-    "petalbot",
-)
-
-
-def _is_cn_crawler(user_agent: str) -> bool:
-    ua = (user_agent or "").lower()
-    return any(marker in ua for marker in _CN_CRAWLER_MARKERS)
-
-
-@app.middleware("http")
-async def block_cn_crawlers(request: Request, call_next):
-    """直接拒绝墙内搜索引擎爬虫（robots.txt 只是建议，这里做硬拦截）。"""
-    if settings.block_cn_crawlers and _is_cn_crawler(request.headers.get("user-agent", "")):
-        return Response(
-            "Blocked: this site is not indexed by search engines in mainland China.\n",
-            status_code=403,
-            media_type="text/plain; charset=utf-8",
-            headers={"X-Robots-Tag": "noindex, nofollow"},
-        )
-    return await call_next(request)
-
-
 # 统一响应头：安全头 + 静态资源缓存。
 # 服务器直接用隧道回源到 uvicorn，没有 nginx 兜底，安全头必须在这里加。
 @app.middleware("http")
