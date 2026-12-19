@@ -225,8 +225,8 @@ class SettingField(BaseModel):
     kind: str
     group: str
     help: str = ""
-    minimum: int | None = None
-    maximum: int | None = None
+    minimum: float | None = None
+    maximum: float | None = None
     value: Any = ""
 
 

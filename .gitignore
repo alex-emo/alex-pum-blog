@@ -25,3 +25,4 @@ palette-*.png
 
 # 运行时按主体色生成
 app/static/css/palette.css
+app/static/css/tokens.css

@@ -1,9 +1,9 @@
 """由单个主体色推导全站配色，并生成 palette.css。
 
 可行性范围（基于 OKLCH）：
-  - 彩度 C >= 0.045（低于此值视为黑白灰，走黑白版）
-  - 明度 0.30 <= L <= 0.85（过暗/过亮视为极端色，走黑白版）
-范围外仍可正常使用：生成一套无彩色的「黑白版」主题，保证所有对比度达标。
+  - 彩度 C >= 0.020（低于此值视为黑白灰，走黑白版）
+  - 明度 0.18 <= L <= 0.92（过暗/过亮视为极端色，走黑白版）
+范围外仍可正常使用：生成一套无彩色的「黑白版」主题（极端浅/深色会用作对应主题页底），保证所有对比度达标。
 
 生成规则：
   1. 中性色：沿用主体色的色相 H，只取极低彩度，明度用固定目标值——文本/背景对比度稳定。
@@ -159,7 +159,7 @@ def contrast(color_a: str, color_b: str) -> float:
 def classify_seed(seed: str) -> str:
     """返回 'chromatic' 或 'monochrome'。
 
-    极端色（灰、黑、白，或明度超出范围）走黑白版；非法字符串按默认蓝处理。
+    极端色（灰、黑、白，或明度超出范围）走黑白版；非法字符串按默认种子处理。
     """
     if not _SEED_RE.match((seed or "").strip()):
         return "invalid"
@@ -184,7 +184,7 @@ def describe_seed(seed: str) -> dict:
     elif kind == "chromatic":
         info["reason"] = "在可行范围内"
     else:
-        info["reason"] = "格式无效，使用默认蓝色"
+        info["reason"] = "格式无效，使用默认主题色"
     return info
 
 

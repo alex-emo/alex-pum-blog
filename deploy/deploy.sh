@@ -21,9 +21,10 @@ rsync -avz --delete \
   --exclude .env --exclude blog.db --exclude 'blog.db-*' \
   --exclude media --exclude backups --exclude .git \
   --exclude 'app/static/css/palette.css' \
+  --exclude 'app/static/css/tokens.css' \
   "$HERE/" "$REMOTE:$APP_DIR/"
 
-# 运行时可写的目录（生成的 palette.css、上传的媒体）交还给应用用户
+# 运行时可写的目录（生成的 palette.css / tokens.css、上传的媒体）交还给应用用户
 ssh "$REMOTE" "sudo chown -R $APP_USER:$APP_USER $APP_DIR/app/static/css $APP_DIR/media"
 
 echo "==> 远程迁移 + 重启"

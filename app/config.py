@@ -29,6 +29,16 @@ def _int(name: str, default: int) -> int:
         return default
 
 
+def _float(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
+
+
 class Settings:
     """运行时配置。部署时通过 systemd EnvironmentFile 注入。"""
 
@@ -92,8 +102,32 @@ class Settings:
         self.debug: bool = _bool("DEBUG", False)
         # 访问日志（IP / UA / 路径 / 状态码）输出到 stdout，journal 可查
         self.access_log: bool = _bool("ACCESS_LOG", True)
-        # 主题色覆盖（后台可改）；空串表示用 style.css 里的默认蓝色
+        # 主题色覆盖（后台可改）；空串表示用 DEFAULT_SEED（薄荷绿 #68D391）
         self.accent_color: str = os.getenv("ACCENT_COLOR", "#68D391")
+
+        # ---- 样式变量（后台「设置 → 样式」可改；tokens.css 由 app/tokens.py 生成） ----
+        self.radius_xs: int = _int("RADIUS_XS", 4)
+        self.radius_sm: int = _int("RADIUS_SM", 8)
+        self.radius: int = _int("RADIUS", 14)
+        self.radius_lg: int = _int("RADIUS_LG", 16)
+        self.text_base: int = _int("TEXT_BASE", 16)
+        self.line_height_base: float = _float("LINE_HEIGHT_BASE", 1.75)
+        self.line_height_prose: float = _float("LINE_HEIGHT_PROSE", 1.9)
+        self.content_width: int = _int("CONTENT_WIDTH", 800)
+        self.wrap_width: int = _int("WRAP_WIDTH", 1180)
+        self.wrap_post: int = _int("WRAP_POST", 1320)
+        self.sidebar_width: int = _int("SIDEBAR_WIDTH", 250)
+        self.links_width: int = _int("LINKS_WIDTH", 960)
+        self.about_portrait_width: int = _int("ABOUT_PORTRAIT_WIDTH", 420)
+        self.header_h: int = _int("HEADER_H", 64)
+        self.opacity_disabled: float = _float("OPACITY_DISABLED", 0.55)
+        self.opacity_weak: float = _float("OPACITY_WEAK", 0.4)
+        self.opacity_pending: float = _float("OPACITY_PENDING", 0.72)
+        self.opacity_pager_disabled: float = _float("OPACITY_PAGER_DISABLED", 0.45)
+        self.opacity_canvas: float = _float("OPACITY_CANVAS", 0.85)
+        self.focus_ring_width: int = _int("FOCUS_RING_WIDTH", 2)
+        self.focus_ring_offset: int = _int("FOCUS_RING_OFFSET", 2)
+        self.header_blur: int = _int("HEADER_BLUR", 12)
 
         # HTTPS 部署时置 1，本地开发置 0（否则浏览器不发送 cookie）
         self.cookie_secure: bool = _bool("COOKIE_SECURE", False)

@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import palette, models
+from app import palette, models, tokens
 from app.accesslog import AccessLogMiddleware, setup_access_log
 from app.config import settings
 from app.database import SessionLocal, engine
@@ -66,6 +66,7 @@ async def lifespan(_app: FastAPI):
     bootstrap_admin()
     load_overrides()
     palette.ensure_palette()
+    tokens.ensure_tokens()
     if settings.secret_key_is_temporary:
         logger.warning("SECRET_KEY 未配置，正在使用临时密钥，重启后登录态失效")
     yield
