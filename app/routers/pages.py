@@ -6,7 +6,9 @@ API 路由只服务浏览器里的 JS 和以后可能的移动端。
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from pathlib import Path
+
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -203,6 +205,36 @@ def links_rules(request: Request, db: Session = Depends(get_db)):
         updated=page.updated_at or page.created_at,
         back_url="/links",
         back_label="← 返回友链",
+    )
+
+
+_ICON_TYPES = {
+    ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".webp": "image/webp", ".gif": "image/gif", ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+}
+
+
+@router.get("/icon")
+def site_icon():
+    """站点头像的固定地址：/icon。头像设置指向静态文件时直接返回该文件。"""
+    avatar = (settings.site_avatar or "").strip()
+    if avatar.startswith("/static/"):
+        static_root = settings.static_dir.resolve()
+        path = (static_root / avatar[len("/static/"):]).resolve()
+        if static_root in path.parents and path.is_file():
+            return FileResponse(
+                path,
+                media_type=_ICON_TYPES.get(path.suffix.lower(), "image/png"),
+                headers={"Cache-Control": "public, max-age=3600"},
+            )
+    if avatar.startswith(("http://", "https://")):
+        return RedirectResponse(avatar, status_code=302)
+    fallback = settings.static_dir / "img" / "avatar.png"
+    return FileResponse(
+        fallback,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=3600"},
     )
 
 

@@ -25,7 +25,15 @@
     </div>
 
     <div class="add-me-row">
-      <dt>头像</dt>
+      <dt>头像地址</dt>
+      <dd>
+        <code id="add-me-avatar">{{ settings.site_url }}/icon</code>
+        <button type="button" class="copy-btn" data-copy="add-me-avatar">复制</button>
+      </dd>
+    </div>
+
+    <div class="add-me-row">
+      <dt>头像文件</dt>
       <dd class="add-me-avatars">
         <figure>
           <img src="{{ asset_url('/static/img/baka.png') }}" alt="站点头像，无跨性别旗" width="72" height="72" loading="lazy">
