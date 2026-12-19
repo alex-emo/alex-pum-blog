@@ -15,11 +15,11 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import SessionLocal
 from app.markdown_render import strip_inline
-from app import models, palette
+from app import models, pagecache, palette
 from app.utils.text import reading_minutes
 from app.utils.timez import format_dt, format_dt_full, isoformat_local
 
@@ -68,25 +68,36 @@ class Pagination:
         return pages
 
 
-def site_stats() -> dict[str, int]:
-    """侧栏用：已发布文章数、有文章的标签数。每页两次 COUNT，SQLite 下开销可忽略。"""
-    try:
-        with SessionLocal() as db:
-            posts = db.scalar(
-                select(func.count(models.Post.id)).where(
-                    models.Post.status == models.PostStatus.PUBLISHED
-                )
-            ) or 0
-            tags = db.scalar(
-                select(func.count(func.distinct(models.Tag.id)))
-                .select_from(models.Tag)
-                .join(models.post_tags, models.post_tags.c.tag_id == models.Tag.id)
-                .join(models.Post, models.Post.id == models.post_tags.c.post_id)
-                .where(models.Post.status == models.PostStatus.PUBLISHED)
-            ) or 0
-    except Exception:  # 迁移尚未跑完时不要让页面 500
-        return {"posts": 0, "tags": 0}
+def _read_stats(db: Session) -> dict[str, int]:
+    posts = db.scalar(
+        select(func.count(models.Post.id)).where(
+            models.Post.status == models.PostStatus.PUBLISHED
+        )
+    ) or 0
+    tags = db.scalar(
+        select(func.count(func.distinct(models.Tag.id)))
+        .select_from(models.Tag)
+        .join(models.post_tags, models.post_tags.c.tag_id == models.Tag.id)
+        .join(models.Post, models.Post.id == models.post_tags.c.post_id)
+        .where(models.Post.status == models.PostStatus.PUBLISHED)
+    ) or 0
     return {"posts": posts, "tags": tags}
+
+
+def site_stats(db: Session | None = None) -> dict[str, int]:
+    """侧栏用：已发布文章数、有文章的标签数。
+
+    有请求的 Session 时复用它（绝不另开连接）；没有 Session 的错误页路径
+    使用进程内缓存，避免再向连接池借第二个连接。
+    """
+    if db is not None:
+        try:
+            stats = _read_stats(db)
+        except Exception:  # 迁移尚未跑完时不要让页面 500
+            return pagecache.get_stats_cache()
+        pagecache.update_stats_cache(stats["posts"], stats["tags"])
+        return stats
+    return pagecache.get_stats_cache()
 
 
 def page_url(request: Request, base_path: str, number: int) -> str:
@@ -147,15 +158,19 @@ def render(
     name: str,
     *,
     status_code: int = 200,
+    db: Session | None = None,
     **context,
 ) -> HTMLResponse:
-    """渲染模板；统一注入站点配置、当前路径和查询参数。"""
+    """渲染模板；统一注入站点配置、当前路径和查询参数。
+
+    db 为当前请求的 Session：传入后侧栏统计复用它，避免第二次取连接。
+    """
     ctx = {
         "request": request,
         "settings": settings,
         "url_path": request.url.path,
         "query": dict(request.query_params),
-        "stats": site_stats(),
+        "stats": site_stats(db),
         "pride_window": in_pride_window(),
         "palette": palette.current_palette(),
         **context,

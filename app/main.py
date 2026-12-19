@@ -9,12 +9,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
+from sqlalchemy.exc import TimeoutError as SATimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import devices, palette, models, tokens
 from app.accesslog import AccessLogMiddleware, setup_access_log
 from app.config import settings
 from app.database import SessionLocal, engine
+from app.pagecache import OverloadMiddleware, PageCacheMiddleware, is_cacheable_path
 from app.migrations.runner import upgrade_all
 from app.routers import (
     admin_auth,
@@ -67,6 +69,23 @@ async def lifespan(_app: FastAPI):
     load_overrides()
     palette.ensure_palette()
     tokens.ensure_tokens()
+    # 限制同步路由的线程池规模：不超过数据库连接池上限，避免请求在连接池上成片排队
+    try:
+        import anyio.to_thread
+
+        limiter = anyio.to_thread.current_default_thread_limiter()
+        limiter.total_tokens = settings.threadpool_tokens
+    except Exception:  # pragma: no cover - 极端环境下退回 anyio 默认值
+        logger.warning("设置线程池上限失败", exc_info=True)
+    logger.info(
+        "抗突发配置：pool=%d+%d timeout=%.1fs threads=%d cache=%ds inflight=%d",
+        settings.db_pool_size,
+        settings.db_max_overflow,
+        settings.db_pool_timeout,
+        settings.threadpool_tokens,
+        settings.page_cache_seconds,
+        settings.max_inflight_requests,
+    )
     if settings.secret_key_is_temporary:
         logger.warning("SECRET_KEY 未配置，正在使用临时密钥，重启后登录态失效")
     yield
@@ -104,6 +123,12 @@ async def add_response_headers(request: Request, call_next):
     elif path.startswith("/media/"):
         # 上传文件名带随机串，内容不变，可以长期缓存
         response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+    elif settings.page_cache_seconds > 0 and request.method == "GET" and is_cacheable_path(path):
+        # 公开页面允许边缘（Cloudflare）短缓存；浏览器每次都回源验证，避免看到旧内容
+        response.headers.setdefault(
+            "Cache-Control",
+            f"public, max-age=0, s-maxage={settings.page_cache_seconds}",
+        )
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -142,6 +167,11 @@ async def admin_device_gate(request: Request, call_next):
         )
     return RedirectResponse("/admin/login?device=required", status_code=303)
 
+
+# 先注册过载保护，再注册页面缓存：最终顺序为 AccessLog → 页面缓存 → 过载保护 →
+# 设备白名单 → 响应头 → HEAD 适配 → 路由。缓存命中的请求不会占用过载名额。
+app.add_middleware(OverloadMiddleware)
+app.add_middleware(PageCacheMiddleware)
 
 if settings.access_log:
     setup_access_log()
@@ -194,6 +224,20 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     return Response(
         status_code=exc.status_code, content=str(exc.detail), media_type="text/plain; charset=utf-8"
     )
+
+
+@app.exception_handler(SATimeoutError)
+async def db_pool_timeout_handler(request: Request, exc: SATimeoutError):
+    """连接池等待超时：快速返回 503 + Retry-After，而不是挂 30 秒或 500。"""
+    logger.warning("数据库连接池等待超时: %s", exc)
+    headers = {"Retry-After": "5"}
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(
+            {"detail": "服务繁忙，请稍后再试"}, status_code=503, headers=headers
+        )
+    response = pages.busy(request)
+    response.headers["Retry-After"] = "5"
+    return response
 
 
 @app.exception_handler(Exception)

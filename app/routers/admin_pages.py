@@ -55,6 +55,7 @@ def login_page(
     return render(
         request,
         "admin/login.html",
+        db=db,
         next_url=target,
         device_trusted=trusted,
         device_required=request.query_params.get("device") == "required",
@@ -70,6 +71,7 @@ def device_page(
     return render(
         request,
         "admin/device.html",
+        db=db,
         next_url=_safe_next(next),
         device_trusted=devices.is_trusted(request, db),
     )
@@ -88,6 +90,7 @@ def device_enroll(
         return render(
             request,
             "admin/device.html",
+            db=db,
             status_code=429,
             next_url=_safe_next(next),
             device_trusted=False,
@@ -98,6 +101,7 @@ def device_enroll(
         return render(
             request,
             "admin/device.html",
+            db=db,
             status_code=400,
             next_url=_safe_next(next),
             device_trusted=False,

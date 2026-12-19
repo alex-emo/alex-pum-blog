@@ -101,3 +101,11 @@ venv/bin/python -m scripts.backup --keep 14
 | `SITE_AVATAR` | 侧栏头像地址，默认 `/static/img/avatar.png` |
 | `SITE_EMAIL` / `SITE_X` / `SITE_TELEGRAM` | 侧栏联系方式（邮箱 / X 用户名 / Telegram 用户名） |
 | `COMMENT_REQUIRE_APPROVAL` | 1=先进待审；0=直接显示（本项目本地用 0） |
+| `ACCESS_LOG` | 1=访问日志写到 journald（`ACCESS_LOG=0` 可关） |
+
+### 抗突发与缓存
+
+- 公开页面（`/`、`/page/N`、`/tag/*`、`/tags`、`/about`、`/links`）在进程内缓存 `PAGE_CACHE_SECONDS` 秒（默认 20），命中时直接返回 HTML 不查数据库；文章详情页（有阅读数自增）与后台/评论/API 不缓存。同 key 并发请求单飞，只渲染一次。
+- 连接池默认 `DB_POOL_SIZE=30`、`DB_MAX_OVERFLOW=30`、`DB_POOL_TIMEOUT=5` 秒；线程池 `THREADPOOL_TOKENS=24`。连接池等待超时会快速返回 503 + `Retry-After`，不会挂 30 秒。
+- 同时在途请求超过 `MAX_INFLIGHT_REQUESTS=128` 时，过载中间件立即 503（`Retry-After: 2`），页面缓存命中不占在途配额（缓存中间件在外层）。
+- 以上均可通过环境变量调整；页面缓存头为 `Cache-Control: public, max-age=0, s-maxage=20`，Cloudflare 上可另行对 `/` 配置边缘缓存规则（绕过 `/admin`、`/api`、`/media`）。

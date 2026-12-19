@@ -9,6 +9,7 @@ from app import models, schemas
 from app.database import get_db
 from app.deps import require_admin, require_admin_csrf
 from app.models import Comment, CommentStatus, Post
+from app.pagecache import page_cache
 from app.services.posts import PageResult
 
 router = APIRouter(prefix="/api/admin", tags=["admin-comments"])
@@ -75,6 +76,7 @@ def approve(
     comment = _get_or_404(db, comment_id)
     comment.status = CommentStatus.APPROVED
     db.commit()
+    page_cache.clear()
     return {"ok": True, "status": comment.status}
 
 
@@ -87,6 +89,7 @@ def mark_spam(
     comment = _get_or_404(db, comment_id)
     comment.status = CommentStatus.SPAM
     db.commit()
+    page_cache.clear()
     return {"ok": True, "status": comment.status}
 
 
@@ -99,4 +102,5 @@ def delete(
     comment = _get_or_404(db, comment_id)
     db.delete(comment)
     db.commit()
+    page_cache.clear()
     return {"ok": True}

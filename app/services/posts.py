@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
 from app import fonts
+from app.pagecache import invalidate_stats_cache, page_cache
 from app.markdown_render import render_inline, render_with_toc
 from app.models import Comment, Post, PostStatus, Tag
 from app.utils.text import excerpt, slugify, unique_slug
@@ -110,6 +111,7 @@ def create_post(db: Session, payload: schemas.PostCreate) -> Post:
         post.published_at = models.utcnow()
     db.add(post)
     db.commit()
+    _invalidate_public_cache()
     db.refresh(post)
     return post
 
@@ -140,6 +142,7 @@ def update_post(db: Session, post: Post, payload: schemas.PostUpdate) -> Post:
         post.status = data["status"]
 
     db.commit()
+    _invalidate_public_cache()
     db.refresh(post)
     return post
 
@@ -147,6 +150,13 @@ def update_post(db: Session, post: Post, payload: schemas.PostUpdate) -> Post:
 def delete_post(db: Session, post: Post) -> None:
     db.delete(post)
     db.commit()
+    _invalidate_public_cache()
+
+
+def _invalidate_public_cache() -> None:
+    """文章变更后清空公开页面缓存与统计缓存。"""
+    page_cache.clear()
+    invalidate_stats_cache()
 
 
 # ------------------------------------------------------------------ 读

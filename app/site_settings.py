@@ -14,6 +14,7 @@ from sqlalchemy import delete, select
 from app.config import settings
 from app.database import SessionLocal
 from app.models import SiteSetting
+from app.pagecache import page_cache
 
 
 @dataclass(frozen=True)
@@ -210,4 +211,5 @@ def save(values: dict) -> dict:
                 row.value = stored
             setattr(settings, key, value)
         db.commit()
+    page_cache.clear()
     return current_values()

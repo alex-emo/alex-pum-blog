@@ -11,6 +11,7 @@ from app.captcha import captcha_store
 from app.database import get_db
 from app.deps import client_ip
 from app.models import CommentStatus, PostStatus
+from app.pagecache import page_cache
 from app.ratelimit import rate_limiter
 from app.services import comments as comment_service
 from app.services import posts as post_service
@@ -58,6 +59,9 @@ def create_comment(
     except comment_service.CommentRejected as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    if comment.status != CommentStatus.PENDING:
+        # 免审核时评论立即出现在文章页与首页计数里，清掉公开页面缓存
+        page_cache.clear()
     if comment.status == CommentStatus.PENDING:
         return schemas.CommentSubmitResult(
             ok=True, message="评论已提交，审核通过后显示", pending=True

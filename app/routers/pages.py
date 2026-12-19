@@ -63,6 +63,7 @@ def _list_page(
     return render(
         request,
         template,
+        db=db,
         posts=items,
         has_math=any(markdown_render.has_math(item.title_html) for item in items),
         pagination=pagination,
@@ -86,14 +87,14 @@ def home_page(request: Request, page: int, db: Session = Depends(get_db)):
 
 @router.get("/tags", response_class=HTMLResponse)
 def tags_index(request: Request, db: Session = Depends(get_db)):
-    return render(request, "tags.html", tags=_tag_cloud(db), total=_published_count(db))
+    return render(request, "tags.html", db=db, tags=_tag_cloud(db), total=_published_count(db))
 
 
 @router.get("/tag/{slug}", response_class=HTMLResponse)
 def tag_detail(request: Request, slug: str, db: Session = Depends(get_db)):
     tag = db.execute(select(Tag).where(Tag.slug == slug)).scalar_one_or_none()
     if tag is None:
-        return render(request, "error.html", status_code=404, code=404, message="标签不存在")
+        return render(request, "error.html", db=db, status_code=404, code=404, message="标签不存在")
     return _list_page(
         request,
         db,
@@ -109,7 +110,7 @@ def tag_detail(request: Request, slug: str, db: Session = Depends(get_db)):
 def tag_page(request: Request, slug: str, page: int, db: Session = Depends(get_db)):
     tag = db.execute(select(Tag).where(Tag.slug == slug)).scalar_one_or_none()
     if tag is None:
-        return render(request, "error.html", status_code=404, code=404, message="标签不存在")
+        return render(request, "error.html", db=db, status_code=404, code=404, message="标签不存在")
     return _list_page(
         request,
         db,
@@ -164,6 +165,7 @@ def about_page(request: Request, db: Session = Depends(get_db)):
     return render(
         request,
         "about.html",
+        db=db,
         page=page,
         page_title_html=markdown_render.render_inline(page.title),
         updated=page.updated_at,
@@ -187,6 +189,7 @@ def links_page(request: Request, db: Session = Depends(get_db)):
     return render(
         request,
         "links.html",
+        db=db,
         links=links_data.load_links(),
         rules_url="/links/rules" if rules else None,
     )
@@ -200,6 +203,7 @@ def links_rules(request: Request, db: Session = Depends(get_db)):
     return render(
         request,
         "page.html",
+        db=db,
         page=page,
         page_title_html=markdown_render.render_inline(page.title),
         updated=page.updated_at or page.created_at,
@@ -242,7 +246,7 @@ def site_icon():
 def post_detail(request: Request, slug: str, db: Session = Depends(get_db)):
     post = post_service.get_post_by_slug(db, slug)
     if post is None or post.kind != PostKind.POST or post.status != PostStatus.PUBLISHED:
-        return render(request, "error.html", status_code=404, code=404, message="文章不存在")
+        return render(request, "error.html", db=db, status_code=404, code=404, message="文章不存在")
 
     # 阅读量 +1：UPDATE 而非 ORM 赋值，避免并发丢更新
     db.execute(update(Post).where(Post.id == post.id).values(views=Post.views + 1))
@@ -255,6 +259,7 @@ def post_detail(request: Request, slug: str, db: Session = Depends(get_db)):
     return render(
         request,
         "post.html",
+        db=db,
         post=post,
         title_html=title_html,
         title_plain=markdown_render.strip_inline(post.title),
@@ -282,4 +287,15 @@ def server_error(request: Request) -> HTMLResponse:
     return render(request, "error.html", status_code=500, code=500, message="服务器开小差了")
 
 
-__all__ = ["router", "not_found", "bad_request", "server_error"]
+def busy(request: Request) -> HTMLResponse:
+    """连接池等待超时等过载情况：快速返回 503，不让请求挂住。"""
+    return render(
+        request,
+        "error.html",
+        status_code=503,
+        code=503,
+        message="网站当前访问较多，请稍后再试",
+    )
+
+
+__all__ = ["router", "not_found", "bad_request", "server_error", "busy"]

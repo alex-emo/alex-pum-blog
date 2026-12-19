@@ -107,6 +107,18 @@ class Settings:
         self.debug: bool = _bool("DEBUG", False)
         # 访问日志（IP / UA / 路径 / 状态码）输出到 stdout，journal 可查
         self.access_log: bool = _bool("ACCESS_LOG", True)
+
+        # ---- 抗突发：连接池、线程池、公开页面缓存与并发上限 ----
+        # 每个请求最多占用 1 个数据库连接；线程池略小于连接池上限，避免在池上排队
+        self.db_pool_size: int = max(1, _int("DB_POOL_SIZE", 10))
+        self.db_max_overflow: int = max(0, _int("DB_MAX_OVERFLOW", 20))
+        self.db_pool_timeout: float = max(0.5, _float("DB_POOL_TIMEOUT", 5.0))
+        self.threadpool_tokens: int = max(4, _int("THREADPOOL_TOKENS", 24))
+        # 公开页面（首页/标签页等）进程内缓存秒数；0 关闭
+        self.page_cache_seconds: int = max(0, _int("PAGE_CACHE_SECONDS", 20))
+        self.page_cache_max_entries: int = max(1, _int("PAGE_CACHE_MAX_ENTRIES", 64))
+        # 同时在途请求超过该值时立即 503（0 关闭）；缓存命中的请求不计数
+        self.max_inflight_requests: int = max(0, _int("MAX_INFLIGHT_REQUESTS", 128))
         # 主题色覆盖（后台可改）；空串表示用 DEFAULT_SEED（薄荷绿 #68D391）
         self.accent_color: str = os.getenv("ACCENT_COLOR", "#68D391")
 
