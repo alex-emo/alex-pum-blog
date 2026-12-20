@@ -20,9 +20,8 @@ from sqlalchemy import select  # noqa: E402
 
 from app import devices, models  # noqa: E402
 from app.config import settings  # noqa: E402
-from app import fonts
 from app.database import SessionLocal, engine  # noqa: E402
-from app.markdown_render import pygments_css, render_with_toc  # noqa: E402
+from app.markdown_render import pygments_css  # noqa: E402
 from app.migrations.runner import upgrade_all  # noqa: E402
 from app.security import hash_password  # noqa: E402
 from app.utils.timez import format_dt_full  # noqa: E402
@@ -54,14 +53,12 @@ def cmd_rerender(_args: argparse.Namespace) -> None:
     from sqlalchemy import func
 
     from app.models import Post
+    from app.services import posts as post_service
 
     with SessionLocal() as db:
         posts = db.execute(select(Post)).scalars().all()
         for post in posts:
-            html, toc = render_with_toc(post.content_md)
-            post.content_html = html
-            post.content_toc = toc
-            fonts.warm(f"{post.title} {post.summary} {post.content_md}")
+            post_service.rerender_post(post)
         db.commit()
         total = db.execute(select(func.count(Post.id))).scalar_one()
     print(f"已重新渲染 {total} 篇文章")
@@ -163,7 +160,7 @@ def main() -> None:
     p_reset.set_defaults(func=cmd_reset_password)
 
     p_pal = sub.add_parser("build-palette", help="按主体色重新生成全站配色 CSS")
-    p_pal.add_argument("--seed", help="临时指定主体色，如 #68D391（默认用站点设置）")
+    p_pal.add_argument("--seed", help="临时指定主体色，如 #2f6fed（默认用站点设置）")
     p_pal.set_defaults(func=cmd_build_palette)
 
     p_dev_add = sub.add_parser("device-add", help="添加后台设备白名单（输出一次性设备码）")

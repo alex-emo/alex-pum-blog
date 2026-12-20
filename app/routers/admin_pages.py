@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
-from app import devices, models
+from app import devices, models, palette
 from app.config import settings
 from app.database import get_db
 from app.deps import client_ip, get_current_admin_optional
@@ -171,7 +171,12 @@ def settings_page(
     if admin is None:
         return _login_redirect(request)
     return _shell(
-        request, "admin/settings.html", admin, nav="settings", groups=grouped_fields()
+        request,
+        "admin/settings.html",
+        admin,
+        nav="settings",
+        groups=grouped_fields(),
+        default_seed=palette.DEFAULT_SEED,
     )
 
 

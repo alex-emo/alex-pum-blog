@@ -14,7 +14,7 @@ from sqlalchemy import delete, select
 from app.config import settings
 from app.database import SessionLocal
 from app.models import SiteSetting
-from app.pagecache import page_cache
+from app import pagecache
 
 
 @dataclass(frozen=True)
@@ -40,7 +40,7 @@ FIELDS: tuple[Field, ...] = (
     Field("site_x", "X 用户名", "text", "联系方式", "不带 @"),
     Field("site_telegram", "Telegram 用户名", "text", "联系方式", "不带 @，用于 t.me 链接"),
     Field("site_github", "GitHub 用户名", "text", "联系方式", "不带 @，用于 github.com 链接"),
-    Field("accent_color", "主题色", "color", "外观", "填 #RRGGBB，自动推导整套浅/深配色并做对比度校验；留空用默认薄荷绿 #68D391"),
+    Field("accent_color", "主题色", "color", "外观", "填 #RRGGBB，自动推导整套浅/深配色并做对比度校验；留空使用默认主色 #2f6fed"),
     Field("radius_xs", "圆角·极小", "int", "样式", "标签等小元素（像素）", 0, 24),
     Field("radius_sm", "圆角·小", "int", "样式", "按钮、输入框等（像素）", 0, 32),
     Field("radius", "圆角·默认", "int", "样式", "卡片等（像素）", 0, 40),
@@ -211,5 +211,5 @@ def save(values: dict) -> dict:
                 row.value = stored
             setattr(settings, key, value)
         db.commit()
-    page_cache.clear()
+    pagecache.invalidate_public_cache()
     return current_values()

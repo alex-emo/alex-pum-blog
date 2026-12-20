@@ -6,12 +6,11 @@ import base64
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
-from app import schemas
+from app import pagecache, schemas
 from app.captcha import captcha_store
 from app.database import get_db
 from app.deps import client_ip
-from app.models import CommentStatus, PostStatus
-from app.pagecache import page_cache
+from app.models import CommentStatus, PostKind, PostStatus
 from app.ratelimit import rate_limiter
 from app.services import comments as comment_service
 from app.services import posts as post_service
@@ -32,7 +31,11 @@ def get_captcha(request: Request) -> dict:
 @router.get("/posts/{slug}/comments", response_model=list[schemas.CommentOut])
 def list_comments(slug: str, db: Session = Depends(get_db)):
     post = post_service.get_post_by_slug(db, slug)
-    if post is None or post.status != PostStatus.PUBLISHED:
+    if (
+        post is None
+        or post.kind != PostKind.POST
+        or post.status != PostStatus.PUBLISHED
+    ):
         raise HTTPException(status_code=404, detail="文章不存在")
     return comment_service.list_approved_comments(db, post.id)
 
@@ -45,7 +48,11 @@ def create_comment(
     db: Session = Depends(get_db),
 ):
     post = post_service.get_post_by_slug(db, slug)
-    if post is None or post.status != PostStatus.PUBLISHED:
+    if (
+        post is None
+        or post.kind != PostKind.POST
+        or post.status != PostStatus.PUBLISHED
+    ):
         raise HTTPException(status_code=404, detail="文章不存在")
 
     try:
@@ -61,7 +68,7 @@ def create_comment(
 
     if comment.status != CommentStatus.PENDING:
         # 免审核时评论立即出现在文章页与首页计数里，清掉公开页面缓存
-        page_cache.clear()
+        pagecache.invalidate_public_cache()
     if comment.status == CommentStatus.PENDING:
         return schemas.CommentSubmitResult(
             ok=True, message="评论已提交，审核通过后显示", pending=True

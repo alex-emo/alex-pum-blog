@@ -3,7 +3,7 @@
 {% block body_class %}about-page{% endblock %}
 {% block title %}{{ page.title }} · {{ settings.site_name }}{% endblock %}
 {% block description %}{{ page.summary or settings.site_description }}{% endblock %}
-{% block canonical %}{{ settings.site_url }}/about{% endblock %}
+{% block canonical %}{{ settings.site_url }}{{ page_path }}{% endblock %}
 {% block og_type %}article{% endblock %}
 
 {% block content %}
@@ -24,7 +24,9 @@
   {% set intro_parts = page.content_html.split("</p>", 1) %}
   <div class="prose about-intro">{{ (intro_parts[0] ~ "</p>")|safe }}</div>
 
-  <p class="about-signoff">She / Her</p>
+  {% if settings.about_signoff %}
+  <p class="about-signoff">{{ settings.about_signoff }}</p>
+  {% endif %}
 
   <div class="prose" id="about-body">{{ intro_parts[1]|safe }}</div>
 </article>

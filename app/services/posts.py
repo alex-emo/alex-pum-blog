@@ -1,15 +1,15 @@
 """文章相关的业务逻辑：slug、标签、CRUD、列表查询。"""
 from __future__ import annotations
 
+import hashlib
 import math
 from dataclasses import dataclass
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
-from app import models, schemas
+from app import models, pagecache, schemas
 from app import fonts
-from app.pagecache import invalidate_stats_cache, page_cache
 from app.markdown_render import render_inline, render_with_toc
 from app.models import Comment, Post, PostStatus, Tag
 from app.utils.text import excerpt, slugify, unique_slug
@@ -59,7 +59,9 @@ def normalize_tag_names(names: list[str]) -> list[str]:
 def resolve_tags(db: Session, names: list[str]) -> list[Tag]:
     tags: list[Tag] = []
     for name in normalize_tag_names(names):
-        tag_slug = slugify(name) or f"tag-{abs(hash(name)) % 100000}"
+        tag_slug = slugify(name) or (
+            "tag-" + hashlib.sha1(name.encode("utf-8")).hexdigest()[:10]
+        )
         tag = db.execute(select(Tag).where(Tag.name == name)).scalar_one_or_none()
         if tag is None:
             tag = db.execute(select(Tag).where(Tag.slug == tag_slug)).scalar_one_or_none()
@@ -155,8 +157,18 @@ def delete_post(db: Session, post: Post) -> None:
 
 def _invalidate_public_cache() -> None:
     """文章变更后清空公开页面缓存与统计缓存。"""
-    page_cache.clear()
-    invalidate_stats_cache()
+    pagecache.invalidate_public_cache()
+
+
+def render_preview(content_md: str) -> str:
+    """编辑器预览：与正文共用同一套 Markdown 渲染管线，只返回 HTML。"""
+    html, _toc = render_with_toc(content_md)
+    return html
+
+
+def rerender_post(post: Post) -> None:
+    """用当前 Markdown 管线重渲染正文 HTML 与目录（不提交事务）。"""
+    _apply_content(post, post.content_md)
 
 
 # ------------------------------------------------------------------ 读

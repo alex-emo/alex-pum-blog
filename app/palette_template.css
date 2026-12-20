@@ -50,6 +50,15 @@
   --c-flag-blue-dim: rgba(91, 206, 250, .24);
   --c-flag-pink-dim: rgba(245, 169, 184, .22);
   --c-flag-white-dim: rgba(255, 255, 255, .10);
+  /* 纪念花瓣（canvas 填充需要不透明色，集中定义在这里） */
+  --c-petal-blue: #8fb6ff;
+  --c-petal-pink: #f7a6c4;
+  --c-petal-white: #d6e4ff;
+  --c-petal-white-2: #ffd6e6;
+  --c-petal-blue-dim: #6f9eef;
+  --c-petal-pink-dim: #f28ab2;
+  --c-petal-white-dim: #bcd3ff;
+  --c-petal-white-dim-2: #ffc9de;
 }
 
 /* ============================================================ 1. 色板基元（深色） */

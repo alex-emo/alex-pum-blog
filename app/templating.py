@@ -14,12 +14,12 @@ from zoneinfo import ZoneInfo
 from fastapi import Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.markdown_render import strip_inline
-from app import models, pagecache, palette
+from app import page_registry, pagecache, palette
+from app.services.stats import public_counts
 from app.utils.text import reading_minutes
 from app.utils.timez import format_dt, format_dt_full, isoformat_local
 
@@ -69,19 +69,7 @@ class Pagination:
 
 
 def _read_stats(db: Session) -> dict[str, int]:
-    posts = db.scalar(
-        select(func.count(models.Post.id)).where(
-            models.Post.status == models.PostStatus.PUBLISHED
-        )
-    ) or 0
-    tags = db.scalar(
-        select(func.count(func.distinct(models.Tag.id)))
-        .select_from(models.Tag)
-        .join(models.post_tags, models.post_tags.c.tag_id == models.Tag.id)
-        .join(models.Post, models.Post.id == models.post_tags.c.post_id)
-        .where(models.Post.status == models.PostStatus.PUBLISHED)
-    ) or 0
-    return {"posts": posts, "tags": tags}
+    return public_counts(db)
 
 
 def site_stats(db: Session | None = None) -> dict[str, int]:
@@ -144,13 +132,34 @@ def _build_env() -> Environment:
 templates = _build_env()
 
 
-PRIDE_WINDOW = ((11, 10), (11, 25))
+def _parse_month_day(value: str) -> tuple[int, int] | None:
+    """解析 "MM-DD" 形式的日期（也容忍 / 与 . 分隔）。"""
+    text = (value or "").strip()
+    if not text:
+        return None
+    parts = text.replace("/", "-").replace(".", "-").split("-")
+    if len(parts) != 2:
+        return None
+    try:
+        month, day = int(parts[0]), int(parts[1])
+    except ValueError:
+        return None
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return None
+    return month, day
 
 
 def in_pride_window() -> bool:
-    """每年 11.10–11.25（含）开启跨性别旗帜配色与花瓣，按站点时区判断。"""
+    """是否处于站点配置的跨性别纪念时间窗（默认关闭，由 env 控制）。"""
+    start = _parse_month_day(settings.pride_window_start)
+    end = _parse_month_day(settings.pride_window_end)
+    if start is None or end is None:
+        return False
     now = datetime.now(ZoneInfo(settings.site_timezone))
-    return (now.month, now.day) >= PRIDE_WINDOW[0] and (now.month, now.day) <= PRIDE_WINDOW[1]
+    today = (now.month, now.day)
+    if start <= end:
+        return start <= today <= end
+    return today >= start or today <= end
 
 
 def render(
@@ -165,12 +174,17 @@ def render(
 
     db 为当前请求的 Session：传入后侧栏统计复用它，避免第二次取连接。
     """
+    nav = [
+        {"label": item.label, "path": item.path, "active": item.is_active(request.url.path)}
+        for item in page_registry.nav_items()
+    ]
     ctx = {
         "request": request,
         "settings": settings,
         "url_path": request.url.path,
         "query": dict(request.query_params),
         "stats": site_stats(db),
+        "nav_items": nav,
         "pride_window": in_pride_window(),
         "palette": palette.current_palette(),
         **context,

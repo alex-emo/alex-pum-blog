@@ -9,15 +9,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pathlib import Path
 
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import fonts, links as links_data, markdown_render, schemas, views
+from app import fonts, links as links_data, markdown_render, page_registry, schemas, views
 from app.config import settings
 from app.database import get_db
 from app.models import Post, PostKind, PostStatus, Tag
 from app.services import comments as comment_service
 from app.services import posts as post_service
+from app.services.stats import public_counts
 from app.templating import Pagination, page_url, render
 from app.utils.timez import format_dt
 
@@ -25,9 +26,7 @@ router = APIRouter(tags=["pages"], include_in_schema=False)
 
 
 def _published_count(db: Session) -> int:
-    return db.execute(
-        select(func.count(Post.id)).where(Post.status == PostStatus.PUBLISHED)
-    ).scalar_one()
+    return public_counts(db)["posts"]
 
 
 def _tag_cloud(db: Session) -> list[schemas.TagWithCount]:
@@ -155,24 +154,6 @@ def search_page(
     )
 
 
-@router.get("/about", response_class=HTMLResponse)
-def about_page(request: Request, db: Session = Depends(get_db)):
-    page = db.execute(
-        select(Post).where(Post.slug == "about", Post.kind == PostKind.PAGE)
-    ).scalar_one_or_none()
-    if page is None or page.status != PostStatus.PUBLISHED:
-        return not_found(request, "页面还没写好")
-    return render(
-        request,
-        "about.html",
-        db=db,
-        page=page,
-        page_title_html=markdown_render.render_inline(page.title),
-        updated=page.updated_at,
-        has_math=markdown_render.has_math(page.content_html),
-    )
-
-
 def _page_by_slug(db: Session, slug: str) -> Post | None:
     return db.execute(
         select(Post).where(
@@ -183,32 +164,55 @@ def _page_by_slug(db: Session, slug: str) -> Post | None:
     ).scalar_one_or_none()
 
 
+def _render_db_page(request: Request, db: Session, spec: page_registry.DbPage):
+    page = _page_by_slug(db, spec.slug)
+    if page is None:
+        message = "页面还没写好" if spec.slug == "about" else "页面不存在"
+        return not_found(request, message=message)
+    return render(
+        request,
+        spec.template,
+        db=db,
+        page=page,
+        page_title_html=markdown_render.render_inline(page.title),
+        updated=page.updated_at or page.created_at,
+        has_math=markdown_render.has_math(page.content_html),
+        page_path=spec.path,
+        show_add_me=spec.show_add_me,
+        back_url=spec.back_url,
+        back_label=spec.back_label,
+    )
+
+
+def _db_page_handler(spec: page_registry.DbPage):
+    def handler(request: Request, db: Session = Depends(get_db)):
+        return _render_db_page(request, db, spec)
+
+    handler.__name__ = f"page_{spec.slug.replace('-', '_')}"
+    return handler
+
+
+# 数据库页面（关于、友链规则……）的访问路径由登记表统一注册；
+# 新增页面时只需要在 page_registry.DB_PAGES 里加一项。
+for _spec in page_registry.DB_PAGES:
+    router.add_api_route(
+        _spec.path,
+        _db_page_handler(_spec),
+        methods=["GET"],
+        response_class=HTMLResponse,
+    )
+
+
 @router.get("/links", response_class=HTMLResponse)
 def links_page(request: Request, db: Session = Depends(get_db)):
-    rules = _page_by_slug(db, "links-rules")
+    rules_spec = page_registry.DB_PAGES_BY_SLUG.get("links-rules")
+    rules = _page_by_slug(db, rules_spec.slug) if rules_spec else None
     return render(
         request,
         "links.html",
         db=db,
         links=links_data.load_links(),
-        rules_url="/links/rules" if rules else None,
-    )
-
-
-@router.get("/links/rules", response_class=HTMLResponse)
-def links_rules(request: Request, db: Session = Depends(get_db)):
-    page = _page_by_slug(db, "links-rules")
-    if page is None:
-        return not_found(request, message="页面不存在")
-    return render(
-        request,
-        "page.html",
-        db=db,
-        page=page,
-        page_title_html=markdown_render.render_inline(page.title),
-        updated=page.updated_at or page.created_at,
-        back_url="/links",
-        back_label="← 返回友链",
+        rules_url=rules_spec.path if (rules_spec and rules) else None,
     )
 
 

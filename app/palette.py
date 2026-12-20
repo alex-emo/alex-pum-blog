@@ -1,7 +1,7 @@
 """由单个主体色推导全站配色，并生成 palette.css。
 
 可行性范围（基于 OKLCH）：
-  - 彩度 C >= 0.020（低于此值视为黑白灰，走黑白版）
+  - 彩度 C >= 0.02（低于此值视为黑白灰，走黑白版）
   - 明度 0.18 <= L <= 0.92（过暗/过亮视为极端色，走黑白版）
 范围外仍可正常使用：生成一套无彩色的「黑白版」主题（极端浅/深色会用作对应主题页底），保证所有对比度达标。
 
@@ -22,7 +22,7 @@ import re
 import tempfile
 from pathlib import Path
 
-DEFAULT_SEED = "#68D391"
+DEFAULT_SEED = "#2f6fed"
 
 # 主体色可行范围（OKLCH）
 FEASIBLE_L_MIN = 0.18
@@ -536,7 +536,7 @@ def render_css(seed: str = DEFAULT_SEED, light_bg: str | None = None, dark_bg: s
         "/* ============================================================\n"
         "   全站配色方案（由 app/palette.py 自动生成，请勿手改）\n"
         f"   主体色种子：{palette['seed']}    模式：{palette['mode']}\n"
-        f"   可行范围（OKLCH）：C >= {FEASIBLE_C_MIN}，{FEASIBLE_L_MIN} <= L <= {FEASIBLE_L_MAX}；\n"
+        f"   可行范围（OKLCH）：C >= {FEASIBLE_C_MIN:g}，{FEASIBLE_L_MIN} <= L <= {FEASIBLE_L_MAX}；\n"
         "   超出范围的灰/黑白/过暗/过亮主体色回退为「黑白版」主题。\n"
         "   修改种子后运行：venv/bin/python -m scripts.manage build-palette\n"
         "   ============================================================ */\n"
@@ -583,6 +583,12 @@ def current_seed() -> str:
     from app.config import settings
 
     return (getattr(settings, "accent_color", "") or DEFAULT_SEED).strip() or DEFAULT_SEED
+
+
+def regenerate_palette() -> Path:
+    """清空配色缓存并按当前主体色重写 palette.css（设置保存后调用）。"""
+    _palette_cache.clear()
+    return write_palette(current_seed())
 
 
 def current_palette() -> dict[str, str]:

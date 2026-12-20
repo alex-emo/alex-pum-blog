@@ -41,7 +41,7 @@
   "description": {{ post.summary|tojson }},
   "datePublished": {{ (post.published_at or post.created_at)|iso|tojson }},
   "dateModified": {{ post.updated_at|iso|tojson }},
-  "inLanguage": "zh-CN",
+  "inLanguage": {{ settings.site_language|tojson }},
   "author": {"@type": "Person", "name": {{ settings.site_author|tojson }}},
   "publisher": {"@type": "Organization", "name": {{ settings.site_name|tojson }}},
   "mainEntityOfPage": {"@type": "WebPage", "@id": {{ (settings.site_url ~ '/' ~ post.slug)|tojson }}},
@@ -90,7 +90,7 @@
       {{ post.content_html|safe }}
     </div>
 
-    <p class="post-license">本文采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a> 许可协议，转载请注明作者与原文链接。</p>
+    <p class="post-license">本文采用 <a href="{{ settings.article_license_url }}" rel="license">{{ settings.article_license_name }}</a> 许可协议，转载请注明作者与原文链接。</p>
 
     <footer class="post-footer">
       <nav class="post-neighbors" aria-label="上下篇">

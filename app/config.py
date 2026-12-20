@@ -44,21 +44,36 @@ class Settings:
 
     def __init__(self) -> None:
         # ---- 站点信息 ----
-        self.site_name: str = os.getenv("SITE_NAME", "Alex 的博客")
-        self.site_description: str = os.getenv(
-            "SITE_DESCRIPTION", "记录技术、折腾与日常。"
-        )
-        self.site_url: str = os.getenv("SITE_URL", "https://blog.pum.org.cn").rstrip("/")
-        self.site_author: str = os.getenv("SITE_AUTHOR", "Alex")
-        self.site_signature: str = os.getenv(
-            "SITE_SIGNATURE", "我们必须相信西西弗斯是自由的。"
-        )
-        self.site_avatar: str = os.getenv("SITE_AVATAR", "/static/img/avatar.webp")
-        self.site_email: str = os.getenv("SITE_EMAIL", "alex12141327@163.com")
-        self.site_x: str = os.getenv("SITE_X", "ParameciumAlex")  # X / Twitter 用户名
-        self.site_telegram: str = os.getenv("SITE_TELEGRAM", "praeity")
-        self.site_github: str = os.getenv("SITE_GITHUB", "alex-emo")  # GitHub 用户名
+        self.site_name: str = os.getenv("SITE_NAME", "我的博客")
+        self.site_description: str = os.getenv("SITE_DESCRIPTION", "记录技术与生活。")
+        self.site_url: str = os.getenv("SITE_URL", "http://localhost:8000").rstrip("/")
+        self.site_author: str = os.getenv("SITE_AUTHOR", "站长")
+        self.site_signature: str = os.getenv("SITE_SIGNATURE", "")
+        self.site_avatar: str = os.getenv("SITE_AVATAR", "/static/img/avatar.png")
+        self.site_email: str = os.getenv("SITE_EMAIL", "")
+        self.site_x: str = os.getenv("SITE_X", "")  # X / Twitter 用户名
+        self.site_telegram: str = os.getenv("SITE_TELEGRAM", "")
+        self.site_github: str = os.getenv("SITE_GITHUB", "")  # GitHub 用户名
         self.site_timezone: str = os.getenv("SITE_TIMEZONE", "Asia/Shanghai")
+        self.site_language: str = os.getenv("SITE_LANGUAGE", "zh-CN")
+
+        # ---- 版权 / 许可 / 关于 ----
+        self.article_license_name: str = os.getenv(
+            "ARTICLE_LICENSE_NAME", "CC BY-NC-ND 4.0"
+        )
+        self.article_license_url: str = os.getenv(
+            "ARTICLE_LICENSE_URL",
+            "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        )
+        self.code_license_name: str = os.getenv("CODE_LICENSE_NAME", "GPL-3.0")
+        self.code_license_url: str = os.getenv(
+            "CODE_LICENSE_URL", "https://www.gnu.org/licenses/gpl-3.0.html"
+        )
+        self.about_signoff: str = os.getenv("ABOUT_SIGNOFF", "")
+
+        # ---- 纪念日彩蛋动画窗口（MM-DD；留空关闭） ----
+        self.pride_window_start: str = os.getenv("PRIDE_WINDOW_START", "")
+        self.pride_window_end: str = os.getenv("PRIDE_WINDOW_END", "")
 
         # ---- 数据库 / 媒体 ----
         default_db = BASE_DIR / "blog.db"
@@ -121,8 +136,8 @@ class Settings:
         self.max_inflight_requests: int = max(0, _int("MAX_INFLIGHT_REQUESTS", 128))
         # 阅读量内存计数批量写回间隔（秒）；0 表示请求内同步写（旧行为）
         self.views_flush_seconds: int = max(0, _int("VIEWS_FLUSH_SECONDS", 5))
-        # 主题色覆盖（后台可改）；空串表示用 DEFAULT_SEED（薄荷绿 #68D391）
-        self.accent_color: str = os.getenv("ACCENT_COLOR", "#68D391")
+        # 主题色覆盖（后台可改）；空串表示用 DEFAULT_SEED（默认蓝 #2f6fed）
+        self.accent_color: str = os.getenv("ACCENT_COLOR", "#2f6fed")
 
         # ---- 样式变量（后台「设置 → 样式」可改；tokens.css 由 app/tokens.py 生成） ----
         self.radius_xs: int = _int("RADIUS_XS", 4)

@@ -98,7 +98,7 @@ for unit in nginx blog cloudflared blog-backup.timer; do
   fi
 done
 echo
-echo "站点：https://blog.pum.org.cn  后台：https://blog.pum.org.cn/admin"
+echo "本地检查：curl -I http://127.0.0.1:8010/api/health"
 echo "日志：journalctl -u blog -f"
 
 [[ $health_ok -eq 1 ]] || exit 1

@@ -32,8 +32,7 @@ def update_settings(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     # 外观设置变化后，立即重生成 palette.css 与 tokens.css
     try:
-        palette._palette_cache.clear()
-        palette.write_palette(palette.current_seed())
+        palette.regenerate_palette()
     except Exception:  # noqa: BLE001 - 配色生成失败不应阻断设置保存
         logger.warning("配色文件生成失败（设置已保存）", exc_info=True)
     try:

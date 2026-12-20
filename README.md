@@ -32,7 +32,13 @@ app/
 ├── media.py            图片处理与存储
 ├── markdown_render.py  Markdown 渲染（内容存 HTML，读取不再渲染）
 ├── templating.py       Jinja2 环境、过滤器、分页
-├── services/           文章、评论业务逻辑
+├── page_registry.py    页面/导航/缓存白名单/sitemap 的唯一登记表
+├── pagecache.py        公开页面缓存、统计缓存、过载保护中间件
+├── palette.py          主体色 → 整套浅/深配色推导与对比度校验
+├── tokens.py           圆角/字号/版面等设计变量 → tokens.css
+├── views.py            阅读量内存计数与批量写回
+├── fonts.py            正文按文章子集化字体
+├── services/           文章、评论、统计（stats.py）业务逻辑
 ├── routers/            public_* 公开接口 / admin_* 后台接口 / pages 页面 / feeds
 ├── migrations/         轻量迁移（schema_version + mNNNN_*.py）
 ├── templates/          Jinja2 模板（含 admin/）
@@ -61,7 +67,7 @@ venv/bin/uvicorn app.main:app --port 8010 --reload
 
 ```bash
 venv/bin/pip install -r requirements-dev.txt
-venv/bin/python -m pytest            # 11 项关键链路测试，约 2 秒
+venv/bin/python -m pytest            # 60 项关键链路、原子化与抗突发测试
 venv/bin/python -m scripts.smoke_test # 30 项浏览器/接口冒烟
 ```
 
@@ -99,13 +105,19 @@ venv/bin/python -m scripts.backup --keep 14
 | `SITE_URL` | 用于 RSS / sitemap / 分享卡片绝对地址 |
 | `SITE_SIGNATURE` | 侧栏一句话签名 |
 | `SITE_AVATAR` | 侧栏头像地址，默认 `/static/img/avatar.png` |
-| `SITE_EMAIL` / `SITE_X` / `SITE_TELEGRAM` | 侧栏联系方式（邮箱 / X 用户名 / Telegram 用户名） |
+| `SITE_EMAIL` / `SITE_X` / `SITE_TELEGRAM` / `SITE_GITHUB` | 侧栏联系方式（空则不显示对应链接） |
+| `SITE_LANGUAGE` | 站点语言（HTML lang / JSON-LD / RSS / security.txt，默认 `zh-CN`） |
+| `ARTICLE_LICENSE_NAME` / `ARTICLE_LICENSE_URL` | 文章许可展示文案与链接（默认 CC BY-NC-ND 4.0） |
+| `CODE_LICENSE_NAME` / `CODE_LICENSE_URL` | 代码许可展示文案与链接（默认 GPL-3.0） |
+| `ABOUT_SIGNOFF` | 关于页落款（如 `She / Her`），留空不显示 |
+| `PRIDE_WINDOW_START` / `PRIDE_WINDOW_END` | 跨性别纪念彩蛋时间窗（`MM-DD`，含首尾；留空关闭） |
 | `COMMENT_REQUIRE_APPROVAL` | 1=先进待审；0=直接显示（本项目本地用 0） |
 | `ACCESS_LOG` | 1=访问日志写到 journald（`ACCESS_LOG=0` 可关） |
 
 ### 抗突发与缓存
 
-- 公开页面（`/`、`/page/N`、`/tag/*`、`/tags`、`/about`、`/links`）在进程内缓存 `PAGE_CACHE_SECONDS` 秒（默认 20），命中时直接返回 HTML 不查数据库；文章详情页（阅读数在内存累计、`VIEWS_FLUSH_SECONDS` 秒批量写库，默认 5 秒）与后台/评论/API 不缓存。同 key 并发请求单飞，只渲染一次。
+- 公开页面（`/`、`/page/N`、`/tag/*`、`/tags`、`/links` 以及 `app/page_registry.py` 中登记的数据库页面如 `/about`、`/links/rules`）在进程内缓存 `PAGE_CACHE_SECONDS` 秒（默认 20），命中时直接返回 HTML 不查数据库；文章详情页（阅读数在内存累计、`VIEWS_FLUSH_SECONDS` 秒批量写库，默认 5 秒）与后台/评论/API 不缓存。同 key 并发请求单飞，只渲染一次。新增页面或调整导航/缓存/sitemap 路径只需修改 `page_registry.py`。
+- 缓存失效统一通过 `pagecache.invalidate_public_cache()`；统计口径统一在 `services/stats.py`；样式变量由 `tokens.py` 从后台设置字段元数据派生，配色由 `palette.regenerate_palette()` 统一重生成。
 - 连接池默认 `DB_POOL_SIZE=30`、`DB_MAX_OVERFLOW=30`、`DB_POOL_TIMEOUT=5` 秒；线程池 `THREADPOOL_TOKENS=24`。连接池等待超时会快速返回 503 + `Retry-After`，不会挂 30 秒。
 - 同时在途请求超过 `MAX_INFLIGHT_REQUESTS=128` 时，过载中间件立即 503（`Retry-After: 2`），页面缓存命中不占在途配额（缓存中间件在外层）。
 - 以上均可通过环境变量调整；页面缓存头为 `Cache-Control: public, max-age=0, s-maxage=20`，Cloudflare 上可另行对 `/` 配置边缘缓存规则（绕过 `/admin`、`/api`、`/media`）。

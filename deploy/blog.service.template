@@ -1,17 +1,16 @@
 [Unit]
-Description=Pum 的博客（FastAPI + Uvicorn）
-Documentation=https://blog.pum.org.cn
+Description=blog（FastAPI + Uvicorn）
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=blog
-Group=blog
-WorkingDirectory=/srv/blog
-EnvironmentFile=/srv/blog/.env
+User=__APP_USER__
+Group=__APP_USER__
+WorkingDirectory=__APP_DIR__
+EnvironmentFile=__APP_DIR__/.env
 # 单 worker：SQLite 写入必须串行，多 worker 只会互相锁
-ExecStart=/srv/blog/venv/bin/uvicorn app.main:app \
+ExecStart=__APP_DIR__/venv/bin/uvicorn app.main:app \
     --host 127.0.0.1 \
     --port 8010 \
     --workers 1 \
@@ -28,7 +27,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/srv/blog
+ReadWritePaths=__APP_DIR__
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true

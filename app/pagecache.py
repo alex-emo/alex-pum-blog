@@ -13,19 +13,12 @@ from typing import Any
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app import page_registry
 from app.config import settings
 
 # 只缓存匿名可安全复用的公开页面；文章详情（阅读数 +1）和搜索不缓存。
-_CACHEABLE_PATHS = (
-    re.compile(r"^/$"),
-    re.compile(r"^/page/\d+$"),
-    re.compile(r"^/tags$"),
-    re.compile(r"^/tag/[^/]+$"),
-    re.compile(r"^/tag/[^/]+/page/\d+$"),
-    re.compile(r"^/about$"),
-    re.compile(r"^/links$"),
-    re.compile(r"^/links/rules$"),
-)
+# 路径规则来自页面登记表，新增页面时不需要再改这里。
+_CACHEABLE_PATHS = tuple(re.compile(pattern) for pattern in page_registry.cache_patterns())
 
 _MAX_BODY_BYTES = 2 * 1024 * 1024
 
@@ -101,6 +94,12 @@ def invalidate_stats_cache() -> None:
     with _stats_lock:
         _stats_value["posts"] = 0
         _stats_value["tags"] = 0
+
+
+def invalidate_public_cache() -> None:
+    """内容或设置变化后统一清理公开页面缓存与侧栏统计缓存。"""
+    page_cache.clear()
+    invalidate_stats_cache()
 
 
 class PageCacheMiddleware:

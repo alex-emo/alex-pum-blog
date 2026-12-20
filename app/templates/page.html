@@ -4,7 +4,7 @@
 {% block title %}{{ page.title }} · {{ settings.site_name }}{% endblock %}
 {% block description %}{{ page.summary }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block canonical %}{{ settings.site_url }}/{{ page.slug }}{% endblock %}
+{% block canonical %}{{ settings.site_url }}{{ page_path }}{% endblock %}
 
 {% block content %}
 <article class="single-page">
@@ -17,7 +17,7 @@
 
   <div class="prose">{{ page.content_html|safe }}</div>
 
-  {% if page.slug == "links-rules" %}
+  {% if show_add_me %}
     {% include "partials/add_me.html" %}
   {% endif %}
 </article>
@@ -25,4 +25,7 @@
 
 {% block scripts %}
 <script src="{{ asset_url('/static/js/typeset.js') }}" defer></script>
+{% if show_add_me %}
+<script src="{{ asset_url('/static/js/copy.js') }}" defer></script>
+{% endif %}
 {% endblock %}

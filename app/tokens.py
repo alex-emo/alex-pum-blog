@@ -12,37 +12,14 @@ import tempfile
 from pathlib import Path
 
 from app.config import settings
+from app.site_settings import FIELDS
 
 _TEMPLATE_NAME = "tokens_template.css"
 
-# 后台可调、需要拼单位的 token（settings 属性名 -> 是否带 px 单位）
-_LENGTH_TOKENS = (
-    "radius_xs",
-    "radius_sm",
-    "radius",
-    "radius_lg",
-    "text_base",
-    "content_width",
-    "wrap_width",
-    "wrap_post",
-    "sidebar_width",
-    "links_width",
-    "about_portrait_width",
-    "header_h",
-    "focus_ring_width",
-    "focus_ring_offset",
-    "header_blur",
-)
-
-_NUMBER_TOKENS = (
-    "line_height_base",
-    "line_height_prose",
-    "opacity_disabled",
-    "opacity_weak",
-    "opacity_pending",
-    "opacity_pager_disabled",
-    "opacity_canvas",
-)
+# token 列表由设置元数据派生：样式组 int 字段拼 px 单位，float 字段为纯数值。
+# （site_settings 不 import tokens，因此这里不会形成循环依赖。）
+_LENGTH_TOKENS = tuple(f.key for f in FIELDS if f.group == "样式" and f.kind == "int")
+_NUMBER_TOKENS = tuple(f.key for f in FIELDS if f.group == "样式" and f.kind == "float")
 
 
 def template_path() -> Path:
