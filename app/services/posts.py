@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app import models, schemas
@@ -199,8 +199,17 @@ def list_posts(
         stmt = stmt.join(Post.tags).where(Tag.slug == tag_slug)
 
     if keyword:
-        like = f"%{keyword.strip()}%"
-        stmt = stmt.where(or_(Post.title.like(like), Post.summary.like(like)))
+        kw = keyword.strip()
+        fts_ids = _fts_ids(db, kw)
+        if fts_ids is not None:
+            if not fts_ids:
+                return PageResult(items=[], total=0, page=page, page_size=page_size)
+            stmt = stmt.where(Post.id.in_(fts_ids))
+        else:
+            like = f"%{kw}%"
+            stmt = stmt.where(
+                or_(Post.title.like(like), Post.summary.like(like), Post.content_md.like(like))
+            )
 
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
 
@@ -212,6 +221,21 @@ def list_posts(
     return PageResult(
         items=list(rows), total=total, page=page, page_size=page_size
     )
+
+
+def _fts_ids(db: Session, keyword: str) -> list[int] | None:
+    """≥3 个字符走 FTS5 trigram 索引；太短或索引不可用时返回 None 回退 LIKE。"""
+    terms = [term for term in keyword.split() if term]
+    if len(keyword) < 3 or not terms:
+        return None
+    match = " ".join('"' + term.replace('"', '""') + '"' for term in terms)
+    try:
+        rows = db.execute(
+            text("SELECT rowid FROM posts_fts WHERE posts_fts MATCH :q"), {"q": match}
+        ).scalars().all()
+    except Exception:
+        return None
+    return [int(row) for row in rows]
 
 
 def get_post_by_slug(db: Session, slug: str) -> Post | None:

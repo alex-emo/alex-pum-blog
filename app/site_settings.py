@@ -35,7 +35,7 @@ FIELDS: tuple[Field, ...] = (
     Field("site_signature", "个性签名", "text", "基础信息", "显示在名片里，支持一行文字"),
     Field("site_url", "站点地址", "url", "基础信息", "带 https://，用于 RSS / sitemap / 分享链接"),
     Field("site_timezone", "时区", "timezone", "基础信息", "例如 Asia/Shanghai"),
-    Field("site_avatar", "头像地址", "text", "基础信息", "站内路径或完整 URL，如 /static/img/avatar.png"),
+    Field("site_avatar", "头像地址", "text", "基础信息", "站内路径或完整 URL，如 /static/img/avatar.webp"),
     Field("site_email", "联系邮箱", "email", "联系方式"),
     Field("site_x", "X 用户名", "text", "联系方式", "不带 @"),
     Field("site_telegram", "Telegram 用户名", "text", "联系方式", "不带 @，用于 t.me 链接"),

@@ -9,10 +9,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pathlib import Path
 
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import fonts, links as links_data, markdown_render, schemas
+from app import fonts, links as links_data, markdown_render, schemas, views
 from app.config import settings
 from app.database import get_db
 from app.models import Post, PostKind, PostStatus, Tag
@@ -248,10 +248,10 @@ def post_detail(request: Request, slug: str, db: Session = Depends(get_db)):
     if post is None or post.kind != PostKind.POST or post.status != PostStatus.PUBLISHED:
         return render(request, "error.html", db=db, status_code=404, code=404, message="文章不存在")
 
-    # 阅读量 +1：UPDATE 而非 ORM 赋值，避免并发丢更新
-    db.execute(update(Post).where(Post.id == post.id).values(views=Post.views + 1))
-    db.commit()
-    db.refresh(post)
+    # 阅读量先记内存，由后台定时批量写回；VERY low 延迟下页面显示旧值可接受
+    views.record(post.id)
+    if settings.views_flush_seconds == 0:
+        views.flush()
 
     prev_post, next_post = post_service.neighbors(db, post)
     title_html = markdown_render.render_inline(post.title)

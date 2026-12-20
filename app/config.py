@@ -53,7 +53,7 @@ class Settings:
         self.site_signature: str = os.getenv(
             "SITE_SIGNATURE", "我们必须相信西西弗斯是自由的。"
         )
-        self.site_avatar: str = os.getenv("SITE_AVATAR", "/static/img/avatar.png")
+        self.site_avatar: str = os.getenv("SITE_AVATAR", "/static/img/avatar.webp")
         self.site_email: str = os.getenv("SITE_EMAIL", "alex12141327@163.com")
         self.site_x: str = os.getenv("SITE_X", "ParameciumAlex")  # X / Twitter 用户名
         self.site_telegram: str = os.getenv("SITE_TELEGRAM", "praeity")
@@ -119,6 +119,8 @@ class Settings:
         self.page_cache_max_entries: int = max(1, _int("PAGE_CACHE_MAX_ENTRIES", 64))
         # 同时在途请求超过该值时立即 503（0 关闭）；缓存命中的请求不计数
         self.max_inflight_requests: int = max(0, _int("MAX_INFLIGHT_REQUESTS", 128))
+        # 阅读量内存计数批量写回间隔（秒）；0 表示请求内同步写（旧行为）
+        self.views_flush_seconds: int = max(0, _int("VIEWS_FLUSH_SECONDS", 5))
         # 主题色覆盖（后台可改）；空串表示用 DEFAULT_SEED（薄荷绿 #68D391）
         self.accent_color: str = os.getenv("ACCENT_COLOR", "#68D391")
 

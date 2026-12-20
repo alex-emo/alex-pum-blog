@@ -1,6 +1,7 @@
 """应用入口：只做组装，业务逻辑在各 router / service 里。"""
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -12,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import TimeoutError as SATimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import devices, palette, models, tokens
+from app import devices, palette, models, tokens, views
 from app.accesslog import AccessLogMiddleware, setup_access_log
 from app.config import settings
 from app.database import SessionLocal, engine
@@ -61,6 +62,14 @@ def bootstrap_admin() -> None:
         logger.info("已创建管理员账号: %s", username)
 
 
+async def _views_flusher() -> None:
+    """后台定时把阅读量写回数据库，不占用请求路径。"""
+    while True:
+        await asyncio.sleep(max(1, settings.views_flush_seconds))
+        if views.pending():
+            await asyncio.to_thread(views.flush)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings.media_dir.mkdir(parents=True, exist_ok=True)
@@ -88,7 +97,20 @@ async def lifespan(_app: FastAPI):
     )
     if settings.secret_key_is_temporary:
         logger.warning("SECRET_KEY 未配置，正在使用临时密钥，重启后登录态失效")
-    yield
+    views_task = None
+    if settings.views_flush_seconds > 0:
+        views_task = asyncio.create_task(_views_flusher())
+    try:
+        yield
+    finally:
+        if views_task is not None:
+            views_task.cancel()
+            try:
+                await views_task
+            except asyncio.CancelledError:
+                pass
+        if views.pending():
+            await asyncio.to_thread(views.flush)
 
 
 app = FastAPI(
@@ -133,6 +155,37 @@ async def add_response_headers(request: Request, call_next):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if path not in ("/api/docs", "/api/openapi.json"):
+        host = request.url.hostname or ""
+        forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        is_https = (
+            request.url.scheme == "https"
+            or forwarded_proto == "https"
+            or (settings.site_url.startswith("https://") and host not in ("127.0.0.1", "localhost", "::1"))
+        )
+        csp = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: https:; "
+            "font-src 'self' data:; "
+            "connect-src 'self'; "
+            "media-src 'self'; "
+            "object-src 'none'; "
+            "frame-src 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'; "
+            "frame-ancestors 'self'"
+        )
+        if is_https:
+            csp += "; upgrade-insecure-requests"
+        response.headers.setdefault("Content-Security-Policy", csp)
+        if is_https:
+            # 源站经 Cloudflare Tunnel 直连，nginx 的 HSTS 不会出现在响应里，
+            # 由应用统一补发（仅 HTTPS 访问，本地 http 开发不加）。
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
     if path.startswith("/admin") or path.startswith("/api/admin"):
         response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
     return response

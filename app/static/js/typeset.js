@@ -22,7 +22,7 @@
   var ASCII_PUNCT = /[!-/:-@\[-`{-~]/;
   var SKIP_TAGS = new Set([
     "PRE", "TABLE", "THEAD", "TBODY", "TR", "TD", "TH",
-    "IMG", "SVG", "FIGURE", "MJX-CONTAINER", "SCRIPT", "STYLE", "TEXTAREA", "BUTTON",
+    "IMG", "SVG", "FIGURE", "MJX-CONTAINER", "KATEX", "SCRIPT", "STYLE", "TEXTAREA", "BUTTON",
   ]);
   var TARGETS = new Set(["P", "H2", "H3", "H4", "LI", "DD", "DT"]);
   var SKIP_ANCESTORS = ".toc-box, .post-meta, .post-kicker, .post-neighbors, .comment-form, #comments, .card-meta";
@@ -138,7 +138,7 @@
     var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.parentElement) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement.closest("pre, table, img, svg, mjx-container, figure")) {
+        if (node.parentElement.closest("pre, table, img, svg, mjx-container, .katex, figure")) {
           return NodeFilter.FILTER_REJECT;
         }
         return node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
@@ -297,7 +297,7 @@
       block.replaceChildren.apply(block, saved.map(function (n) { return n.cloneNode(true); }));
     }
 
-    if (block.querySelector("pre, table, img, svg, mjx-container, figure")) return;
+    if (block.querySelector("pre, table, img, svg, mjx-container, .katex, figure")) return;
 
     readStyle(block);
     setCtxFont(style.font, style.letterSpacing);
@@ -382,7 +382,7 @@
     timer = setTimeout(run, 80);
   }
 
-  function start() {
+  function begin() {
     var family = getComputedStyle(proses[0]).fontFamily;
     var ready = Promise.resolve();
     if (document.fonts && document.fonts.load) {
@@ -397,7 +397,12 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
     });
   }
-  start();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", begin);
+  } else {
+    // defer 脚本执行时 DOMContentLoaded 尚未触发：让排在后面的数学渲染先跑
+    setTimeout(begin, 0);
+  }
   window.addEventListener("resize", onResize);
   window.addEventListener("load", schedule);
   if (window.ResizeObserver) {
