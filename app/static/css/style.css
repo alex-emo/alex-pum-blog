@@ -323,6 +323,9 @@ html[data-theme-mode="dark"] .theme-toggle .icon-dark { display: block; }
 .prose .codehilite pre { margin: 0; }
 
 /* ============================================================ 文章页脚 */
+.post-license { margin: 1.6rem 0 0; font-size: .8rem; color: var(--fg-faint); }
+.post-license a { color: var(--area-link); text-decoration: underline; text-underline-offset: .15em; }
+.post-license a:hover { color: var(--area-link-hover); }
 .post-footer { margin-top: 3rem; }
 .post-neighbors {
   display: flex; justify-content: space-between; gap: 1rem;
@@ -448,6 +451,9 @@ html[data-theme-mode="dark"] .theme-toggle .icon-dark { display: block; }
 .footer-links { display: flex; gap: 1rem; }
 .footer-links a { color: var(--area-footer-fg); }
 .footer-links a:hover { color: var(--accent-strong); }
+.footer-inner p a { color: var(--area-footer-fg); text-decoration: underline; text-underline-offset: .15em; }
+.footer-inner p a:hover { color: var(--accent-strong); }
+.footer-sep { color: var(--c-fg-faint); }
 
 /* ============================================================ 响应式 */
 @media (max-width: 900px) {

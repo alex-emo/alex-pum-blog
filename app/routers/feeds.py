@@ -70,6 +70,7 @@ def rss(db: Session = Depends(get_db)) -> Response:
     <link>{base}/</link>
     <description>{escape(settings.site_description)}</description>
     <language>zh-CN</language>
+    <copyright>© {escape(settings.site_author)} · 文章 CC BY-NC-ND 4.0 · 代码 GPL-3.0</copyright>
     <generator>{escape(settings.site_name)}</generator>
     <lastBuildDate>{format_datetime(to_local(datetime.now(timezone.utc)))}</lastBuildDate>
     <atom:link href="{base}/rss.xml" rel="self" type="application/rss+xml"/>

@@ -109,3 +109,9 @@ venv/bin/python -m scripts.backup --keep 14
 - 连接池默认 `DB_POOL_SIZE=30`、`DB_MAX_OVERFLOW=30`、`DB_POOL_TIMEOUT=5` 秒；线程池 `THREADPOOL_TOKENS=24`。连接池等待超时会快速返回 503 + `Retry-After`，不会挂 30 秒。
 - 同时在途请求超过 `MAX_INFLIGHT_REQUESTS=128` 时，过载中间件立即 503（`Retry-After: 2`），页面缓存命中不占在途配额（缓存中间件在外层）。
 - 以上均可通过环境变量调整；页面缓存头为 `Cache-Control: public, max-age=0, s-maxage=20`，Cloudflare 上可另行对 `/` 配置边缘缓存规则（绕过 `/admin`、`/api`、`/media`）。
+
+## 许可
+
+- **项目代码**（`app/`、`scripts/`、`deploy/` 等）：[GNU General Public License v3.0](LICENSE)。
+- **博客文章与页面内容**（文章正文、独立页面、站内原创文字与插图）：[Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International](https://creativecommons.org/licenses/by-nc-nd/4.0/)，完整条款见 [`LICENSE-CC-BY-NC-ND-4.0`](LICENSE-CC-BY-NC-ND-4.0)。署名、非商业性使用、禁止演绎；转载须注明作者与来源。
+- 站点页脚同时标注：文章 `CC BY-NC-ND 4.0`、代码 `GPL-3.0`。
