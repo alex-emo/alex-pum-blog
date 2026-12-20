@@ -58,7 +58,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       if (typeof renderMathInElement !== "function") return;
-      var nodes = document.querySelectorAll(".prose");
+      var nodes = document.querySelectorAll(".prose, .post-title, .card-title, .page-heading, .single-title, .about-title");
       for (var i = 0; i < nodes.length; i += 1) {
         renderMathInElement(nodes[i], {
           delimiters: [
