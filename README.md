@@ -67,7 +67,7 @@ venv/bin/uvicorn app.main:app --port 8010 --reload
 
 ```bash
 venv/bin/pip install -r requirements-dev.txt
-venv/bin/python -m pytest            # 60 项关键链路、原子化与抗突发测试
+venv/bin/python -m pytest            # 65 项关键链路、原子化与抗突发测试
 venv/bin/python -m scripts.smoke_test # 30 项浏览器/接口冒烟
 ```
 
