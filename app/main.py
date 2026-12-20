@@ -126,13 +126,14 @@ app = FastAPI(
 # 服务器直接用隧道回源到 uvicorn，没有 nginx 兜底，安全头必须在这里加。
 @app.middleware("http")
 async def support_head_requests(request: Request, call_next):
-    """HEAD 按 GET 处理，只保留响应头（Starlette 默认不对 GET 路由补 HEAD）。"""
+    """HEAD 按 GET 路由，但在响应发送前恢复为 HEAD（Starlette 默认不对 GET 路由补 HEAD）。"""
     if request.method != "HEAD":
         return await call_next(request)
     request.scope["method"] = "GET"
     response = await call_next(request)
-    if hasattr(response, "body"):
-        response.body = b""
+    # 恢复 HEAD，让 Response.__call__ 跳过 body，只发响应头；
+    # 否则会触发 h11 "Too much data for declared Content-Length"。
+    request.scope["method"] = "HEAD"
     return response
 
 
